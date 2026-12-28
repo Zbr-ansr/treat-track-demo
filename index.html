@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Treat Track demo</title>
+<meta name="description" content="Try Treat Track, a 28-day snack budget tracker, with made-up sample data.">
+<link rel="icon" type="image/png" href="icon-192-v13.png">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treat Track">
+<style>
+  @font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2');font-weight:400;unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+  @font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-latin-ext-400-normal.woff2) format('woff2');font-weight:400;unicode-range:U+0100-024F,U+20A0-20CF}
+  @font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');font-weight:500 900;unicode-range:U+0000-00FF,U+2000-206F,U+2190-21FF}
+  @font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-latin-ext-500-normal.woff2) format('woff2');font-weight:500 900;unicode-range:U+0100-024F,U+20A0-20CF}
+  @font-face{font-family:Grot;src:url(fonts/space-grotesk-latin-500-normal.woff2) format('woff2');font-weight:500}
+  @font-face{font-family:Grot;src:url(fonts/space-grotesk-latin-700-normal.woff2) format('woff2');font-weight:700}
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; border-radius:0 !important; }
+  :root { --bg:#0A0A0A; --text:#1B1B1B; --muted:#6E6A60; --border:#B5AE9E; --c5:#D7362B; --paper:#EDE8DC; }
+  body { background:var(--bg); color:var(--text); font-family:Plex,ui-monospace,monospace; min-height:100vh; font-variant-numeric:tabular-nums; }
+  button, input, select, textarea { font-family:inherit; }
+  .paper { background:var(--paper); color:var(--text); padding:18px 16px 30px; position:relative;
+    -webkit-mask:linear-gradient(-45deg,transparent 7px,#000 0) bottom/14px 14px repeat-x,linear-gradient(#000,#000) top/100% calc(100% - 7px) no-repeat;
+            mask:linear-gradient(-45deg,transparent 7px,#000 0) bottom/14px 14px repeat-x,linear-gradient(#000,#000) top/100% calc(100% - 7px) no-repeat; }
+  .rule { border-top:1px dashed var(--muted); margin:12px 0; }
+  .r-head { font-family:Grot,sans-serif; font-weight:700; font-size:18px; letter-spacing:3px; text-align:center; text-transform:uppercase; }
+  .r-sub { text-align:center; font-size:12px; color:var(--muted); letter-spacing:.5px; text-transform:uppercase; }
+  .r-row { display:flex; justify-content:space-between; font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .lead { display:flex; align-items:baseline; gap:6px; font-size:13px; }
+  .lead .nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:62%; text-transform:uppercase; }
+  .lead .dots { flex:1; border-bottom:1px dotted var(--muted); transform:translateY(-4px); min-width:12px; }
+  .lead .am { white-space:nowrap; }
+  .lead.ns { color:var(--muted); }
+  .app, .settings-wrap { max-width:480px; margin:0 auto; padding:16px 14px 120px; }
+  .setup-wrap { max-width:480px; margin:0 auto; padding:20px 14px 120px; min-height:100vh; display:flex; flex-direction:column; justify-content:center; }
+  .setup-card { background:var(--paper); padding:22px 18px 30px; }
+  .setup-card h2 { font-family:Grot; font-size:16px; letter-spacing:2px; text-transform:uppercase; text-align:center; margin-bottom:16px; }
+  .inp-wrap { position:relative; }
+  .inp-wrap span { position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:22px; color:var(--muted); }
+  .big-input { width:100%; padding:14px 14px 14px 40px; font-size:28px; font-weight:500; background:transparent; border:none; border-bottom:2px solid var(--text); color:var(--text); outline:none; -moz-appearance:textfield; }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  .preview-box { margin-top:14px; display:none; } .preview-box.show { display:block; }
+  .per-q { text-align:center; font-size:12px; color:var(--muted); text-transform:uppercase; }
+  .per-q span { color:var(--text); }
+  .preview-quarters { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; }
+  .pq-cell { border:1px dashed var(--muted); padding:8px 4px; text-align:center; }
+  .pq-cell .ql { font-size:11px; } .pq-cell .qd { font-size:10px; color:var(--muted); } .pq-cell .qa { font-size:11px; overflow-wrap:anywhere; font-weight:500; margin-top:3px; }
+  .btn { padding:14px 20px; border:none; font-size:14px; font-weight:500; letter-spacing:2px; text-transform:uppercase; cursor:pointer; }
+  .btn-primary { background:var(--text); color:var(--paper); width:100%; margin-top:16px; }
+  .btn-ghost { width:100%; margin-top:8px; background:transparent; color:var(--text); border:1px solid var(--text); }
+  .btn-primary:active { transform:translateY(1px); }
+  .btn-primary:disabled { opacity:.3; }
+  .big-amt { font-size:46px; font-weight:500; text-align:right; line-height:1.05; letter-spacing:-1px; margin-top:2px; }
+  .big-amt small { font-size:20px; margin-right:4px; }
+  .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; display:flex; align-items:stretch; z-index:50; padding-bottom:env(safe-area-inset-bottom); }
+  .nav-btn { flex:1; background:none; border:none; color:#77736A; padding:15px 0 11px; cursor:pointer; line-height:0; }
+  .nav-btn span { display:inline-block; padding-bottom:6px; border-bottom:2px solid transparent; }
+  .nav-btn.active { color:var(--paper); } .nav-btn.active span { border-bottom-color:var(--paper); }
+  .nav-gap { width:100px; flex-shrink:0; position:relative; }
+  .nav-log { position:absolute; left:50%; top:-34px; transform:translateX(-50%); width:86px; height:86px; border-radius:50% !important; display:flex; align-items:center; justify-content:center; }
+  .nav-log.off { opacity:.35; pointer-events:none; }
+  .plus-ring { width:72px; height:72px; border:2px dashed #8A857A; border-radius:50% !important; display:flex; align-items:center; justify-content:center; }
+  .plus-btn { width:56px; height:56px; border-radius:50% !important; background:var(--c5); border:none; color:var(--paper); font-size:30px; line-height:1; cursor:pointer; font-family:Grot; transition:transform .08s, box-shadow .08s; }
+  /* three layers: page < nav slab < LOG button (soft shadows) */
+  .bottom-nav { background:#171717; border-top:1px solid #2E2E2E; box-shadow:0 -14px 30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07); }
+  .nav-log { background:#171717; box-shadow:0 -1px 0 #2E2E2E, 0 -12px 22px rgba(0,0,0,.75); }
+  .plus-btn { box-shadow:0 7px 12px rgba(0,0,0,.75), 0 2px 3px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.3), inset 0 -3px 0 rgba(0,0,0,.22); }
+  .plus-btn:active { transform:translateY(3px) scale(.97); box-shadow:0 2px 4px rgba(0,0,0,.7), inset 0 2px 0 rgba(255,255,255,.2); }
+  .expired-banner { background:var(--paper); padding:18px 16px; text-align:center; margin-bottom:16px; border-top:3px solid var(--c5); }
+  .expired-banner h3 { color:var(--c5); font-size:14px; letter-spacing:2px; text-transform:uppercase; margin-bottom:8px; }
+  .expired-banner p { color:var(--muted); font-size:12px; }
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:100; display:flex; align-items:flex-end; justify-content:center; opacity:0; pointer-events:none; transition:opacity .2s; }
+  .modal-overlay.open { opacity:1; pointer-events:all; }
+  .modal { background:var(--paper); color:var(--text); padding:18px 18px calc(22px + env(safe-area-inset-bottom)); width:100%; max-width:480px; transform:translateY(40px); transition:transform .22s ease-out;
+    -webkit-mask:linear-gradient(135deg,transparent 7px,#000 0) top/14px 14px repeat-x,linear-gradient(#000,#000) bottom/100% calc(100% - 7px) no-repeat;
+            mask:linear-gradient(135deg,transparent 7px,#000 0) top/14px 14px repeat-x,linear-gradient(#000,#000) bottom/100% calc(100% - 7px) no-repeat; padding-top:24px; }
+  .modal-overlay.open .modal { transform:translateY(0); }
+  .modal h3 { font-family:Grot; font-size:15px; letter-spacing:3px; text-transform:uppercase; text-align:center; margin-bottom:14px; }
+  .field { margin-bottom:12px; }
+  .field label { display:block; font-size:11px; color:var(--muted); margin-bottom:5px; text-transform:uppercase; letter-spacing:1px; }
+  .field input, .field select { width:100%; padding:11px 10px; background:transparent; border:1px solid var(--text); color:var(--text); font-size:15px; outline:none; }
+  .overflow-warning { border:1px dashed var(--c5); padding:8px 10px; font-size:12px; color:var(--c5); margin-bottom:12px; display:none; }
+  .overflow-warning.show { display:block; }
+  .subpage { display:none; } .subpage.active { display:block; }
+  .back-btn { background:none; border:none; color:var(--text); font-size:12px; letter-spacing:2px; cursor:pointer; margin-bottom:14px; padding:0; text-transform:uppercase; }
+  .page-title { font-family:Grot; font-weight:700; font-size:18px; letter-spacing:3px; text-transform:uppercase; text-align:center; margin-bottom:4px; }
+  .hi-row { padding:9px 0; border-bottom:1px dashed var(--border); cursor:pointer; }
+  .hi-row .lead { font-size:13px; }
+  .hi-meta { font-size:11px; color:var(--muted); margin-top:2px; letter-spacing:.5px; text-transform:uppercase; display:flex; justify-content:space-between; }
+  .del-btn { background:none; border:none; color:var(--muted); font-size:13px; cursor:pointer; padding:9px 12px 5px 0; margin:-9px -12px -5px 0; width:46px; flex-shrink:0; text-align:right; font-family:inherit; }
+  .grp { padding:9px 0; border-bottom:1px dashed var(--border); }
+  .grp .sub { padding-left:12px; border-left:1px solid var(--border); margin:6px 0 4px 2px; }
+  .grp .sub .lead { font-size:12px; padding:6px 0; cursor:pointer; }
+  .grp .sub .del-btn { padding:6px 12px 6px 0; margin:-6px -12px -6px 0; }
+  .del-btn.armed, .cat-del.armed { width:auto; color:var(--c5); font-weight:500; font-size:12px; white-space:nowrap; letter-spacing:.5px; }
+  .btn.armed { background:var(--c5) !important; color:#EDE8DC !important; }
+  .empty-state { text-align:center; padding:40px 10px; color:var(--muted); font-size:12px; letter-spacing:1px; text-transform:uppercase; }
+  .box { border:1px dashed var(--muted); padding:10px; margin-bottom:10px; }
+  .scope-row { display:flex; margin:10px 0 4px; border:1px solid var(--text); }
+  .scope-btn { flex:1; padding:8px; background:transparent; border:none; color:var(--text); font-size:11px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; }
+  .scope-btn.on { background:var(--text); color:var(--paper); }
+  .cyc-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+  .cyc-qs { display:grid; grid-template-columns:1fr 1fr; gap:2px 12px; margin-top:6px; }
+  .imp-msg { font-size:12px; color:var(--muted); line-height:1.5; margin:10px 0; white-space:pre-line; }
+  .cat-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-bottom:8px; }
+  .cat-chip { border:1px solid var(--text); padding:7px 8px; font-size:12px; display:flex; align-items:center; justify-content:space-between; gap:4px; text-transform:uppercase; }
+  .cat-chip span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cat-del { background:none; border:none; color:var(--c5); font-size:13px; cursor:pointer; padding:8px 10px 8px 14px; margin:-8px -8px -8px 0; flex-shrink:0; font-family:inherit; }
+  .add-cat-row { display:flex; gap:6px; }
+  .add-cat-row input { flex:1; min-width:0; padding:9px; background:transparent; border:1px dashed var(--text); color:var(--text); font-size:13px; outline:none; }
+  .add-cat-btn { padding:0 14px; background:var(--text); color:var(--paper); border:none; font-size:18px; cursor:pointer; }
+  .par-card { border-bottom:1px dashed var(--muted); padding:10px 0 12px; }
+  .par-name { display:flex; justify-content:space-between; align-items:center; font-family:Grot; font-weight:700; font-size:14px; letter-spacing:2px; text-transform:uppercase; margin-bottom:8px; }
+  .total-wrap { position:relative; }
+  .total-wrap span { position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:20px; color:var(--muted); }
+  .field .total-in { width:100%; padding:10px 10px 10px 34px; font-size:26px; font-weight:500; background:transparent; border:none; border-bottom:2px solid var(--text); color:var(--text); outline:none; caret-color:var(--c5); }
+  .item-row { display:flex; gap:5px; align-items:center; margin-bottom:6px; }
+  .cat-pick { flex:1; min-width:0; padding:10px 8px; background:transparent; border:1px solid var(--text); color:var(--text); font-size:12px; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; text-transform:uppercase; letter-spacing:.5px; }
+  .cat-pick.empty { color:var(--muted); border-style:dashed; }
+  .ns-name { outline:none; border:1px dashed var(--c5); cursor:text; text-transform:none; }
+  .ns-name::placeholder { color:var(--muted); }
+  .amt-in { width:76px; padding:10px 6px; background:transparent; border:1px solid var(--text); color:var(--text); font-size:14px; outline:none; text-align:right; -moz-appearance:textfield; }
+  .amt-in.auto { border-style:dashed; color:var(--muted); }
+  .ns-btn, .rm-btn { width:36px; height:38px; flex-shrink:0; background:transparent; border:1px solid var(--border); font-size:12px; cursor:pointer; color:var(--muted); font-family:inherit; }
+  .ns-btn.on { border-color:var(--c5); color:var(--c5); background:#D7362B14; }
+  .alloc-bar { display:flex; height:8px; background:repeating-linear-gradient(90deg,var(--border) 0 1px,transparent 1px 5px); margin:4px 0 6px; }
+  .alloc-bar div { border-right:2px solid var(--paper); }
+  .alloc-txt { font-size:11px; color:var(--muted); margin-bottom:10px; min-height:15px; text-transform:uppercase; }
+  .alloc-txt.bad { color:var(--c5); }
+  .row-tools { display:flex; gap:6px; margin-bottom:10px; }
+  .tool-btn { flex:1; padding:9px; background:none; border:1px dashed var(--text); color:var(--text); font-size:11px; letter-spacing:2px; cursor:pointer; text-transform:uppercase; }
+  .pick-list { max-height:62vh; overflow-y:auto; }
+  .p-chip { width:100%; display:flex; justify-content:space-between; align-items:center; padding:12px 4px; background:none; border:none; border-bottom:1px dashed var(--muted); color:var(--text); font-family:Grot; font-weight:700; font-size:14px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; }
+  .p-chip.open { color:var(--c5); }
+  .k-grid { display:flex; flex-wrap:wrap; gap:6px; padding:10px 0 12px 8px; }
+  .k-chip { padding:8px 8px; background:none; border:none; color:var(--text); font-size:12px; cursor:pointer; text-transform:uppercase; white-space:nowrap; }
+  .k-chip::before { content:'[ '; color:var(--muted); } .k-chip::after { content:' ]'; color:var(--muted); }
+  .k-chip.sel { background:var(--text); color:var(--paper); }
+  .k-chip.new { color:var(--muted); }
+  .new-row { display:flex; gap:6px; width:100%; }
+  .new-row input { flex:1; min-width:0; padding:9px; background:transparent; border:1px solid var(--c5); color:var(--text); font-size:13px; outline:none; }
+  .new-row button { padding:0 14px; background:var(--text); color:var(--paper); border:none; font-size:15px; }
+
+  /* Data-grid (non-receipt) screens */
+  .settings-wrap { --text:#EDE8DC; --muted:#A09A8E; --border:#333; color:var(--text); }
+  .paper { --text:#1B1B1B; --muted:#6E6A60; --border:#B5AE9E; }
+  .dg-head { font-size:11px; letter-spacing:3px; color:var(--muted); text-transform:uppercase; margin:16px 0 8px; }
+  .dg-title { font-size:13px; letter-spacing:4px; text-transform:uppercase; margin-bottom:14px; }
+  .settings-wrap .page-title { font-family:Plex; font-weight:500; font-size:13px; letter-spacing:4px; text-align:left; margin-bottom:12px; }
+  .settings-wrap .back-btn { color:var(--muted); }
+  .dg-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .dg-btn { border:1px solid var(--text); padding:14px 10px; font-size:11px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; min-height:48px; display:flex; align-items:center; }
+  .dg-btn:active { background:var(--text); color:#0A0A0A; }
+  .dg-btn.danger { border-color:#D7362B; color:#D7362B; }
+  .dg-cells { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--border); border-left:1px solid var(--border); }
+  .dg-cell { border-right:1px solid var(--border); border-bottom:1px solid var(--border); padding:10px; min-width:0; }
+  .dg-cell .k { font-size:11px; letter-spacing:1.5px; color:var(--muted); text-transform:uppercase; }
+  .dg-cell .v { font-size:24px; font-weight:500; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dg-cell .s { font-size:11px; color:var(--muted); text-transform:uppercase; }
+  .qchart { display:flex; align-items:flex-end; gap:10px; height:110px; border-bottom:1px solid var(--text); }
+  .qchart > div { flex:1; height:100%; display:flex; align-items:flex-end; cursor:pointer; }
+  .qchart > div > i { display:block; width:100%; }
+  /* unselected quarters stay visible in their own colour, just greyed down */
+  .qchart.sel > div:not(.on), .qlab.sel > span:not(.on) { opacity:.38; }
+  .qlab span { cursor:pointer; }
+  .q-headrow { display:flex; justify-content:space-between; align-items:center; }
+  .q-all { background:none; border:1px solid var(--muted); color:var(--muted); font:inherit; letter-spacing:2px; text-transform:uppercase; padding:5px 9px; cursor:pointer; }
+  .q-all.on { background:var(--text); border-color:var(--text); color:#0A0A0A; }
+  .q-panel { border:1px solid var(--text); padding:2px 10px 8px; margin-top:10px; }
+  .q-panel .dg-head { margin:12px 0 4px; }
+  .q-title { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; letter-spacing:1px; }
+  .q-title b { color:var(--text); font-weight:500; }
+  .dg-table tr.tap { cursor:pointer; }
+  .qlab { display:flex; gap:10px; font-size:11px; color:var(--muted); margin-top:4px; }
+  .qlab span { flex:1; text-align:center; }
+  .dg-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .dg-table td { padding:7px 0; border-bottom:1px solid var(--border); text-transform:uppercase; }
+  .dg-table td.n { color:var(--muted); text-align:center; width:40px; }
+  .dg-table td.a { text-align:right; width:80px; }
+  .dg-table tr.par { cursor:pointer; }
+  .dg-table tr.kid td { color:var(--muted); font-size:12px; }
+  .dg-table tr.kid td:first-child { padding-left:14px; }
+  .settings-wrap .scope-row { border-color:var(--text); }
+  .settings-wrap .scope-btn.on { background:var(--text); color:#0A0A0A; }
+  .settings-wrap .add-cat-btn, .settings-wrap .btn-primary { background:var(--text); color:#0A0A0A; }
+  .settings-wrap .cat-chip { border-color:var(--border); }
+  .settings-wrap .par-card { border-bottom:1px solid var(--border); }
+  .settings-wrap .add-cat-row input { border:1px solid var(--border); }
+  .cyc-paper { margin-top:18px; cursor:pointer; }
+  .hist-q { font-size:11px; letter-spacing:2px; color:var(--muted); margin:12px 0 2px; }
+  .qdots { display:flex; justify-content:space-between; align-items:center; font-size:12px; }
+  .qdots .q { display:flex; align-items:center; gap:5px; color:var(--muted); }
+  .qdots .q.cur { color:var(--text); }
+  .dd { width:8px; height:8px; border-radius:50% !important; border:1px solid var(--text); display:inline-block; }
+  .dd.past { background:#A9A293; border-color:#A9A293; }
+  .dd.now { background:var(--text); }
+  .dd.later { background:transparent; }
+  .dd.big { width:10px; height:10px; border-color:var(--muted); }
+  /* Demo only */
+  #demoBar { position:sticky; top:0; z-index:60; max-width:480px; margin:0 auto; display:flex; align-items:center; gap:6px; padding:8px 14px; background:var(--bg); color:#A09A8E; font-size:11px; letter-spacing:1px; text-transform:uppercase; }
+  #demoBar span { flex:1; }
+  #demoBar button, #demoBar a { display:flex; align-items:center; text-decoration:none; min-height:36px; padding:0 12px; background:none; border:1px solid #6E6A60; color:var(--paper); font-size:11px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; }
+  #demoBar .hot { background:var(--paper); border-color:var(--paper); color:#1B1B1B; }
+  .settings-wrap .use-real { background:var(--text); color:#0A0A0A; justify-content:center; font-weight:500; }
+  a.dg-btn { color:inherit; text-decoration:none; }
+  a.btn { display:block; text-align:center; text-decoration:none; }
+  #modalReal .modal { max-height:calc(100vh - 12px); overflow-y:auto; }
+  .steps { margin:0; padding-left:22px; font-size:13px; line-height:1.5; min-height:82px; } .steps li { margin-bottom:4px; }
+  .real-p { font-size:13px; line-height:1.5; margin-bottom:12px; }
+  .fb-kinds { display:flex; gap:6px; margin-bottom:12px; }
+  .fb-kind { flex:1; min-height:44px; background:none; border:1px solid var(--text); color:var(--text); font-size:12px; text-transform:uppercase; cursor:pointer; }
+  .fb-kind.on { background:var(--text); color:var(--paper); }
+  #tour { position:fixed; inset:0; z-index:200; display:none; }
+  #tour.open { display:block; }
+  #tour.plain { background:rgba(0,0,0,.8); } #tour.plain #tourHole { display:none; }
+  #tourHole { position:fixed; outline:2px solid var(--c5); box-shadow:0 0 0 200vmax rgba(0,0,0,.8); }
+  #tourCard { position:fixed; left:50%; transform:translateX(-50%); width:min(calc(100% - 28px),400px); background:var(--paper); color:var(--text); padding:18px 18px 12px; }
+  #tourText { font-size:14px; line-height:1.5; }
+  .tour-foot { display:flex; justify-content:space-between; align-items:center; min-height:44px; font-size:12px; color:var(--muted); }
+  .tour-foot button { min-height:44px; background:none; border:none; color:var(--text); font-size:12px; text-decoration:underline; cursor:pointer; }
+</style>
+</head>
+<body>
+<div id="demoBar"><span>Demo · sample data</span><button onclick="tour(0)">Tour</button><a class="hot" href="https://docs.google.com/forms/d/e/1FAIpQLSdJAbjDEkziEyHh6uUEbIwhFcvzLwiWgkTSHpz9yrOUuw1JRw/viewform" target="_blank" rel="noopener">Feedback</a></div>
+
+<div id="setupScreen" style="display:none">
+  <div class="setup-wrap">
+    <div class="setup-card">
+      <div class="r-head">Treat Track</div>
+      <div class="rule"></div>
+      <h2>28 day budget</h2>
+      <div id="budgetAsk">
+        <div class="r-sub">Last cycle's budget was <span id="lastBudget" style="color:var(--text);white-space:nowrap"></span></div>
+        <button class="btn btn-primary" onclick="enterBudget(true)">Use it again</button>
+        <button class="btn btn-ghost" onclick="enterBudget(false)">Set a new budget</button>
+      </div>
+      <div id="budgetForm">
+      <div class="inp-wrap">
+        <span>₹</span>
+        <input class="big-input" type="number" id="budgetInput" inputmode="decimal" placeholder="0.00" min="1" oninput="previewBudget()">
+      </div>
+      <div class="preview-box" id="previewBox">
+        <div class="per-q">₹<span id="perQ">0</span> per quarter<span id="perQCarry" style="color:var(--c5)"></span></div>
+        <div class="preview-quarters" id="previewQuarters"></div>
+      </div>
+      <button class="btn btn-primary" onclick="startBudget()">Start</button>
+      </div>
+    </div>
+    <div class="setup-card" id="rescueBox" style="display:none;margin-top:14px">
+      <div class="imp-msg" style="margin-top:0;color:var(--c5)">Saved data was found but could not be read. A copy has been kept. Save it to a file before starting a new budget.</div>
+      <button class="btn btn-primary" style="margin-top:6px" onclick="exportRescue()">Save unreadable data to file</button>
+    </div>
+  </div>
+</div>
+
+  <div id="homeTab" class="app" style="display:none;">
+    <div id="expiredBanner" style="display:none;" class="expired-banner">
+      <h3>28-day cycle ended</h3>
+      <p>Start a new cycle to keep tracking.</p>
+      <button class="btn btn-primary" onclick="startNewPeriod()">Start new cycle</button>
+    </div>
+    <div id="circleArea">
+      <div class="paper" id="bigCircle">
+        <div class="r-row"><span id="circleQ"></span><span id="circleDates"></span></div>
+        <div class="big-amt" id="circleBal"></div>
+        <div class="rule"></div>
+        <div class="qdots" id="qDots"></div>
+        <div class="rule"></div>
+        <div id="recent"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsTab" style="display:none;">
+    <div class="settings-wrap">
+      <div id="settingsMain">
+        <div class="dg-title">Settings</div>
+        <div class="dg-grid">
+          <div class="dg-btn" onclick="showSubpage('history')">History</div>
+          <div class="dg-btn" onclick="showSubpage('stats')">Stats</div>
+          <div class="dg-btn" onclick="showSubpage('categories')">Categories</div>
+          <a class="dg-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdJAbjDEkziEyHh6uUEbIwhFcvzLwiWgkTSHpz9yrOUuw1JRw/viewform" target="_blank" rel="noopener">Feedback</a>
+        </div>
+        <div class="dg-head">Demo</div>
+        <div class="dg-grid">
+          <div class="dg-btn" onclick="tour(0)">Take the tour</div>
+          <div class="dg-btn" onclick="twoTap(this,'Tap again: start over',freshSample)">Fresh sample data</div>
+          <div class="dg-btn use-real" style="grid-column:1 / -1" onclick="openReal()">Use the actual app</div>
+        </div>
+        <div class="imp-msg">Finished looking round? The actual app starts empty, for your own purchases.</div>
+        <div id="syncBtn" style="display:none"></div>
+        <div id="restoreBox" style="display:none">
+          <div class="imp-msg" id="restoreMsg"></div>
+          <button class="btn btn-primary" style="margin-top:0" onclick="twoTap(this,'Tap again: replace ALL data',applyRestore)">Restore this backup</button>
+          <button class="btn btn-ghost" onclick="cancelRestore()">Cancel</button>
+        </div>
+        <input type="file" id="restoreFile" accept=".json,application/json" style="display:none" onchange="restoreBackup(event)">
+        <div style="font-size:10px;color:var(--muted);margin-top:18px;letter-spacing:1px">Demo of v17</div>
+      </div>
+      <div id="subStats" class="subpage"><button class="back-btn" onclick="showSubpage(null)">&lt; Settings</button><div class="page-title">Stats</div><div id="statsContent"></div></div>
+      <div id="subHistory" class="subpage"><button class="back-btn" onclick="showSubpage(null)">&lt; Settings</button><div id="historyList"></div></div>
+      <div id="subImport" class="subpage">
+        <button class="back-btn" onclick="showSubpage(null)">&lt; Settings</button>
+        <div class="page-title">Import CSV</div>
+        <div class="imp-msg">Replaces ALL app data with the cycles and purchases in the file. The cycle containing today becomes the active one; earlier cycles go to Past Cycles.</div>
+        <input type="file" id="importFile" onchange="readImport(event)" style="display:none">
+        <button class="btn btn-primary" onclick="document.getElementById('importFile').click()">Choose file</button>
+        <div class="imp-msg" style="margin-top:14px">Or paste the CSV text here:</div>
+        <textarea id="importText" rows="6" style="width:100%;background:transparent;color:var(--text);border:1px dashed var(--text);padding:8px;font-size:12px;" placeholder="type,cycle,start,budget,date,time,category,amount"></textarea>
+        <button class="btn btn-ghost" onclick="checkImport(document.getElementById('importText').value)">Check pasted text</button>
+        <div class="imp-msg" id="importSummary"></div>
+        <button class="btn btn-primary" id="importBtn" style="display:none" onclick="twoTap(this,'Tap again: replace ALL data',applyImport)">Replace data with import</button>
+      </div>
+      <div id="subSync" class="subpage"><button class="back-btn" onclick="showSubpage(null)">&lt; Settings</button><div class="page-title">Phone and laptop sync</div><div id="syncBody"></div></div>
+      <div id="subCategories" class="subpage">
+        <button class="back-btn" onclick="showSubpage(null)">&lt; Settings</button>
+        <div class="page-title">Categories</div>
+        <div id="catGrid"></div>
+        <div class="dg-head">New parent</div>
+        <div class="add-cat-row"><input type="text" id="newParInput" placeholder="e.g. Meals"><button class="add-cat-btn" onclick="addParentFromGrid()">+</button></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="showTab('home')" aria-label="Home"><span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path d="M3 11.5 L12 3.5 L21 11.5"/><path d="M5.5 10 V20.5 H18.5 V10"/><path d="M10 20.5 V14.5 H14 V20.5"/></svg></span></button>
+    <div class="nav-gap"><div class="nav-log" id="navLog"><div class="plus-ring"><button class="plus-btn" onclick="openLogModal()" aria-label="Log a purchase">+</button></div></div></div>
+    <button class="nav-btn" id="nav-settings" onclick="showTab('settings')" aria-label="Settings"><span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="miter" aria-hidden="true"><path d="M10.30 5.62 L10.50 2.72 L13.50 2.72 L13.70 5.62 L15.31 6.29 L17.50 4.38 L19.62 6.50 L17.71 8.69 L18.38 10.30 L21.28 10.50 L21.28 13.50 L18.38 13.70 L17.71 15.31 L19.62 17.50 L17.50 19.62 L15.31 17.71 L13.70 18.38 L13.50 21.28 L10.50 21.28 L10.30 18.38 L8.69 17.71 L6.50 19.62 L4.38 17.50 L6.29 15.31 L5.62 13.70 L2.72 13.50 L2.72 10.50 L5.62 10.30 L6.29 8.69 L4.38 6.50 L6.50 4.38 L8.69 6.29 Z"/><circle cx="12" cy="12" r="2.8"/></svg></span></button>
+  </nav>
+
+  <div class="modal-overlay" id="modalLog" onclick="closeModalOutside(event,'modalLog')">
+    <div class="modal">
+      <h3>Log a Purchase</h3>
+      <div class="overflow-warning" id="overflowWarning"></div>
+      <div class="field"><label>Total paid (₹)</label>
+        <div class="total-wrap"><span>₹</span><input class="total-in" type="number" inputmode="decimal" id="snackTotal" placeholder="0.00" min="0" step="0.5" oninput="updateAlloc()"></div></div>
+      <div class="field" style="margin-bottom:4px"><label>Items</label></div>
+      <div id="rows"></div>
+      <div class="alloc-bar" id="allocBar"></div>
+      <div class="alloc-txt" id="allocTxt"></div>
+      <div class="row-tools">
+        <button class="tool-btn" onclick="addRow()">＋ Split</button>
+        <button class="tool-btn" id="equalBtn" onclick="equalSplit()">÷ Equal</button>
+      </div>
+      <button class="btn btn-primary" id="addBtn" style="margin-top:0" onclick="logSnack()">Add</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalPick" style="z-index:110" onclick="closeModalOutside(event,'modalPick')">
+    <div class="modal">
+      <h3>Category</h3>
+      <div class="pick-list" id="pickList"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalEdit" onclick="closeModalOutside(event,'modalEdit')">
+    <div class="modal">
+      <h3>Edit Item</h3>
+      <div class="field"><label>Category</label><button class="cat-pick" style="width:100%" id="editCatBtn" onclick="openPicker('edit')"></button></div>
+      <div class="field"><label>Price (₹)</label><input type="number" id="editPrice" inputmode="decimal" min="0" step="any"></div>
+      <div class="field"><label>Date &amp; Time</label><input type="datetime-local" id="editTime"></div>
+      <div class="imp-msg" id="editGroupNote" style="margin-top:0">Time change applies to every item in this split purchase. Price change applies to this item only.</div>
+      <button class="btn btn-primary" onclick="saveEdit()">Save</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalReal" onclick="closeModalOutside(event,'modalReal')">
+    <div class="modal">
+      <h3>Use the actual app</h3>
+      <p class="real-p">It starts empty: set your 28-day budget and log your first purchase. Nothing from this demo is carried over.</p>
+      <div class="fb-kinds" id="realKinds"></div>
+      <ol class="steps" id="realSteps"></ol>
+      <div class="rule"></div>
+      <p class="real-p" style="color:var(--muted);margin:0">Free, no account. Your purchases stay on your device, so use Settings &gt; Back up data now and then.</p>
+      <a class="btn btn-primary" href="https://zbr-ansr.github.io/treat-track/" target="_blank" rel="noopener">Open the actual app</a>
+    </div>
+  </div>
+
+  <div id="tour" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourText">
+    <div id="tourHole"></div>
+    <div id="tourCard">
+      <div class="r-head" id="tourTitle" style="font-size:15px;letter-spacing:2px"></div>
+      <div class="rule"></div>
+      <p id="tourText"></p>
+      <button class="btn btn-primary" id="tourNext" onclick="tour(tourAt+1)"></button>
+      <div class="tour-foot"><span id="tourCount"></span><button id="tourSkip" onclick="tour(-1)">Skip tour</button></div>
+    </div>
+  </div>
+
+<script>
+// Storage: same key since v8 — all newer fields (tree, gid, gx, gxi) are additive, so older versions can still read this data.
+// The demo keeps everything in this object. It never touches the browser's storage, where the real app's data lives.
+const mem={d:{},getItem:k=>k in mem.d?mem.d[k]:null,setItem:(k,v)=>{ mem.d[k]=String(v); },removeItem:k=>{ delete mem.d[k]; }};
+const KEY='demo';
+const MISC='🍱 Misc';
+const DEFAULT_TREE=[
+  {name:'🥤 Drinks',  kids:['☕ Coffee','🍵 Tea','🥤 Soft Drinks','🧋 Milkshake','🧃 Juice']},
+  {name:'🍟 Crunchy', kids:['🍟 Chips','🍿 Popcorn','🥜 Nuts & Seeds']},
+  {name:'🥪 Savoury', kids:['🥪 Savory Snacks','🥪 Sandwich','🌯 Roll','🥐 Puff']},
+  {name:'🍫 Sweets',  kids:['🍫 Chocolate','🍬 Candy','🍦 Ice Cream']},
+  {name:'🍪 Bakery',  kids:['🍪 Cookies','🧁 Pastries','🫓 Biscuits','🍘 Crackers']},
+  {name:MISC,         kids:['🍱 Other']}
+];
+const SPLIT_COLS=['#1B1B1B','#6E6A60','#2F7D4A','#C9A227','#3E5C76','#D9772B'];
+
+// ---------- Dates that never shift between time zones ----------
+// Every date is kept as the clock and calendar showed it where it happened, held in a Date that is only read in UTC.
+// Each purchase stores tz (minutes ahead of UTC when it was logged), so a 23:00 purchase in Doha stays 23:00 in India.
+const DAY=86400000;
+const tzOf=d=>-d.getTimezoneOffset();
+const wall=(t=Date.now(),tz=tzOf(new Date(t)))=>new Date(+new Date(t)+tz*60000);
+const addDays=(d,n)=>new Date(+d+n*DAY);
+// Cycle starts are saved as midnight UTC (older ones as local midnight): the nearest UTC midnight is the calendar day that was meant.
+const cycleDay=iso=>new Date(Math.round(new Date(iso)/DAY)*DAY);
+// Formatters are built once: creating one per call is what made long History lists slow
+const DATE=new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',timeZone:'UTC'});
+const TIME=new Intl.DateTimeFormat('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'UTC'});
+const fmtDate=d=>DATE.format(d);
+const range=(from,days)=>fmtDate(from)+' – '+fmtDate(addDays(from,days));
+const snackWall=s=>wall(s.time,s.tz);
+// Purchases logged before tz existed: find the zone whose clock gives the hour saved with the purchase, then re-check its quarter.
+function fillZones(){
+  const cycles=[...state.history,state].filter(c=>c.startDate);
+  const zones=cycles.map(c=>(cycleDay(c.startDate)-new Date(c.startDate))/60000);
+  cycles.forEach((c,i)=>c.snacks.forEach(s=>{
+    if(s.tz!==undefined) return;
+    const t=new Date(s.time), fits=z=>wall(t,z).getUTCHours()===s.hour;
+    s.tz=[zones[i],...zones,tzOf(t)].find(fits);
+    if(s.tz===undefined) s.tz=Number.isInteger(s.hour)?((s.hour-t.getUTCHours()+36)%24-12)*60:tzOf(t);
+    const q=quarterOf(snackWall(s),c.startDate); if(q>=0&&q<=3) s.quarter=q;
+  }));
+}
+
+const $=id=>document.getElementById(id);
+const sum=(list,f=x=>x.price)=>list.reduce((a,x)=>a+f(x),0);
+const byNewest=(a,b)=>new Date(b.time)-new Date(a.time);
+const flip=(set,k)=>{ set.has(k)?set.delete(k):set.add(k); };
+const defaultTree=()=>JSON.parse(JSON.stringify(DEFAULT_TREE));
+const freshState=()=>({ budget:0, qBudget:0, quarters:[0,0,0,0].map(()=>({b:0,s:0})), snacks:[], startDate:null, cats:[], history:[], tree:null });
+// One receipt line: name ..... amount
+const lead=(name,amt,{style='',cls='',attr='',end=''}={})=>`<div class="lead ${cls}" style="${style}" ${attr}><span class="nm">${name}</span><span class="dots"></span><span class="am">${amt}</span>${end}</div>`;
+const RED='color:#D7362B', BOLD='font-weight:500';
+let state=freshState();
+
+const ico=c=>(c||'').split(' ')[0];
+const hasEmoji=s=>/\p{Extended_Pictographic}/u.test(ico(s));
+const lbl=c=>{ c=c||''; return c.includes(' ')&&hasEmoji(c)?c.slice(c.indexOf(' ')+1):c; };
+const r2=x=>Math.round(x*100)/100;
+const rs=v=>(r2(v)<0?'−':'')+'₹'+Math.abs(v).toFixed(2);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
+// Old records keep their original 'cat' string. The tree only maps cat -> parent,
+// so no purchase record is ever rewritten by the category change.
+function syncCats(){ state.cats=state.tree.flatMap(p=>p.kids); }
+function ensureTree(){
+  if(!state.tree) state.tree=defaultTree();
+  let misc=state.tree.find(p=>p.name===MISC); if(!misc){ misc={name:MISC,kids:[]}; state.tree.push(misc); }
+  const known=new Set(state.tree.flatMap(p=>p.kids));
+  const used=[...(state.cats||[]), ...state.snacks.map(s=>s.cat), ...state.history.flatMap(c=>c.snacks.map(s=>s.cat))];
+  used.forEach(c=>{ if(c&&!known.has(c)){ misc.kids.push(c); known.add(c); } });
+  syncCats();
+}
+// The emoji is not shown, so two names that differ only by emoji or capitals look the same
+const sameName=(a,b)=>lbl(a).toLowerCase()===lbl(b).toLowerCase();
+function isTaken(v){ const c=state.cats.find(c=>sameName(c,v)); if(c) alert(`${lbl(c)} already exists under ${lbl(parentOf(c))}.`); return !!c; }
+const miscParent=()=>state.tree.find(p=>p.name===MISC);
+function parentOf(cat){ const p=state.tree.find(p=>p.kids.includes(cat)); return p?p.name:MISC; }
+
+// If saved data exists but cannot be read, keep an untouched copy under KEY+'_rescue' before anything can overwrite it.
+let loadFailed=false;
+let homeDay='';   // the day Home was last drawn for
+function load() {
+  let d=null;
+  try { d=seen=mem.getItem(KEY); if(d){ state=JSON.parse(d); if(!state.history) state.history=[]; tidy(); base=JSON.parse(JSON.stringify(toEntries(state))); catchUp(); return; } }
+  catch(e){ if(d){ loadFailed=true; try { if(!mem.getItem(KEY+'_rescue')) mem.setItem(KEY+'_rescue',d); } catch(_){} } state=freshState(); }
+  state.tree=defaultTree(); syncCats(); base=toEntries(state);
+}
+function exportRescue() {
+  const raw=mem.getItem(KEY+'_rescue'); if(!raw) return;
+  download(new File([raw],'treattrack-unreadable-data.json',{type:'application/json'}));
+}
+function download(file) { const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); }
+
+// Two-tap confirm (confirm() is unreliable in some contexts). Only the button that was tapped is armed, for 3 seconds;
+// if the list is redrawn meanwhile, the new button starts again at the first tap.
+let armed=null;
+function disarm(){ if(!armed) return; clearTimeout(armed.timer); armed.el.innerHTML=armed.html; armed.el.classList.remove('armed'); armed=null; }
+function twoTap(el,label,fn){
+  const again=armed&&armed.el===el; disarm();
+  if(again){ fn(); return; }
+  armed={el,html:el.innerHTML,timer:setTimeout(disarm,3000)};
+  el.innerHTML=label; el.classList.add('armed');
+}
+function resetApp() { [SYNC,SYNC+'_new',KEY+'_before_sync',KEY].forEach(k=>mem.removeItem(k)); location.reload(); }   // clears this device only; a linked one is unlinked first
+const linkedNo=what=>{ if(!link()) return false; alert(`${what} replaces everything. Unlink this device first (Phone and laptop sync).`); return true; };
+
+let pendingRestore=null;
+function restoreBackup(e) {
+  cancelRestore();
+  const f=e.target.files[0]; if(!f) return;
+  if(linkedNo('Restoring')){ e.target.value=''; return; }
+  const r=new FileReader();
+  r.onload=()=>{ e.target.value=''; try {
+      const d=JSON.parse(r.result);
+      if(!d||!Array.isArray(d.snacks)||!('budget' in d)) throw new Error('Not a Treat Track backup');
+      const n=d.snacks.length+sum(d.history||[],c=>c.snacks.length);
+      pendingRestore=r.result;
+      $('restoreMsg').textContent=`${f.name}\n${n} purchases. Restoring replaces all data in the app.`;
+      $('restoreBox').style.display='block';
+    } catch(err){ alert('Restore failed: '+err.message); } };
+  r.readAsText(f);
+}
+function cancelRestore() { disarm(); pendingRestore=null; $('restoreBox').style.display='none'; }
+function applyRestore() { if(!pendingRestore||linkedNo('Restoring')) return; mem.setItem(KEY,pendingRestore); location.reload(); }
+async function exportData() {
+  const raw=mem.getItem(KEY);
+  if(!raw){ alert('No data to back up.'); return; }
+  const name=`treattrack-backup-${toInput(wall()).replace(/[-:]/g,'').replace('T','-')}.json`;
+  const file=new File([raw],name,{type:'application/json'});
+  try { if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:name}); return; } } catch(e){ if(e.name==='AbortError') return false; }
+  download(file);
+}
+
+
+// 5-step colour scale for the Home balance: >80% green, >60% yellow-green, >40% yellow, >20% orange, else red
+function getColor(pct) {
+  if (pct > 80) return '#2F7D4A';
+  if (pct > 60) return '#5F7A1F';
+  if (pct > 40) return '#8A6A00';
+  if (pct > 20) return '#B4560F';
+  return '#D7362B';
+}
+
+// Cycle start: Monday of the current week; if a previous cycle ends later, start the day after it (no overlap).
+function nextCycleStart() {
+  const now=wall(); const today=addDays(now,-(now%DAY)/DAY); const monday=addDays(today,-((today.getUTCDay()+6)%7));
+  const after=addDays(Math.max(0,...state.history.map(c=>cycleDay(c.startDate))),28);
+  return after>monday?after:monday;
+}
+const getQStart=i=>addDays(cycleDay(state.startDate),i*7);
+const isExpired=()=>!!state.startDate&&wall()>=getQStart(4);
+const quarterOf=(d,start)=>Math.floor((d-cycleDay(start))/(7*DAY));
+const getCurrentQ=()=>state.startDate?Math.min(3,Math.max(0,quarterOf(wall(),state.startDate))):0;
+
+function previewBudget() {
+  const v=parseFloat($('budgetInput').value); const box=$('previewBox');
+  if(!v||v<=0){box.classList.remove('show');return;}
+  const next={qBudget:v/4,snacks:[]}; const last=state.history[state.history.length-1]; recalc(next,last?Math.min(0,last.quarters[3].b):0);
+  $('perQ').textContent=(v/4).toFixed(2);
+  $('perQCarry').textContent=next.carryIn<0?` · carried in ${rs(next.carryIn)}`:'';
+  const monday=nextCycleStart();
+  $('previewQuarters').innerHTML=[0,1,2,3].map(i=>{ const s=addDays(monday,i*7), e=addDays(s,6); return `<div class="pq-cell"><div class="ql">Q${i+1}</div><div class="qd">${fmtDate(s)}</div><div class="qd">${fmtDate(e)}</div><div class="qa"${next.quarters[i].b<0?' style="color:var(--c5)"':''}>${rs(next.quarters[i].b)}</div></div>`; }).join('');
+  box.classList.add('show');
+}
+
+// Quarter balances are derived from purchases (snack items only; 'not a snack' amounts are never stored as purchases).
+function recalc(c, carryIn=0) {
+  c.carryIn=carryIn; let carry=carryIn;
+  c.quarters=[0,1,2,3].map(i=>{ const s=sum(c.snacks.filter(x=>x.quarter===i)); const b=r2(c.qBudget+carry-s); carry=Math.min(0,b); return {b,s}; });
+}
+function recalcChain(cycles) { let carry=0; cycles.forEach(c=>{ recalc(c,carry); carry=Math.min(0,c.quarters[3].b); }); }
+function recalcAll() {
+  state.history.sort((a,b)=>new Date(a.startDate)-new Date(b.startDate));
+  recalcChain(state.budget>0?[...state.history,state]:state.history);
+}
+function archiveCurrent() {
+  const {startDate,budget,qBudget,quarters,snacks}=state;
+  if(budget>0 && startDate) state.history.push({startDate,budget,qBudget,quarters,snacks});
+}
+// Setup screen. With a finished cycle it first asks: last budget again, or a new one.
+let entering=false;   // true once that question is answered
+function renderSetup() {
+  const last=state.history[state.history.length-1]; const ask=!!last&&!entering;
+  $('budgetAsk').style.display=ask?'block':'none';
+  $('budgetForm').style.display=ask?'none':'block';
+  if(last) $('lastBudget').textContent=rs(last.budget);
+}
+function enterBudget(reuse) {
+  const inp=$('budgetInput'); entering=true;
+  inp.value=reuse?state.history[state.history.length-1].budget.toFixed(2):''; previewBudget(); renderSetup(); syncBack();
+  if(!reuse) inp.focus();
+}
+function startNewPeriod() {
+  archiveCurrent(); state.budget=0; state.snacks=[]; state.startDate=null; entering=false; save(); showTab('home');
+}
+function startBudget() {
+  const v=parseFloat($('budgetInput').value); if(!v||v<=0){alert('Enter a valid budget.');return;}
+  state.startDate=nextCycleStart().toISOString(); state.budget=v; state.qBudget=v/4; state.snacks=[];
+  recalcAll(); save(); entering=false; showTab('home');
+}
+
+function showTab(t) {
+  const setup=!(state.budget>0);   // no budget yet: Home is the setup screen, Settings still opens
+  $('setupScreen').style.display=t==='home'&&setup?'block':'none';
+  $('homeTab').style.display=t==='home'&&!setup?'block':'none';
+  $('settingsTab').style.display=t==='settings'?'block':'none';
+  $('nav-home').classList.toggle('active',t==='home');
+  $('nav-settings').classList.toggle('active',t==='settings');
+  if(setup) $('navLog').classList.add('off');
+  if(t==='home') setup?renderSetup():renderHome();
+  showSubpage(null);
+}
+function showSubpage(page) {
+  ['stats','history','categories','import','sync'].forEach(p=>{ $('sub'+p.charAt(0).toUpperCase()+p.slice(1)).classList.toggle('active',p===page); });
+  $('settingsMain').style.display=page?'none':'block';
+  cancelRestore(); syncBack();
+  if(page==='stats') renderStats();
+  if(page==='history') renderHistory();
+  if(page==='categories') renderCatGrid();
+  if(page==='sync'){ syncForm=joining=null; codeShown=false; renderSync(); }
+  if(page==='import'){ $('importFile').value=''; $('importText').value=''; $('importSummary').textContent=''; $('importBtn').style.display='none'; }
+}
+
+function renderHome() {
+  homeDay=new Date().toDateString();
+  const expired=isExpired();
+  $('expiredBanner').style.display=expired?'block':'none';
+  $('circleArea').style.display=expired?'none':'block';
+  $('navLog').classList.toggle('off',expired);
+  if(expired) return;
+  const cq=getCurrentQ(); const q=state.quarters[cq];
+  const avail=q.b+q.s; const carry=avail-state.qBudget;
+  const hex=q.b<0?'#D7362B':getColor(Math.max(0,q.b/state.qBudget*100));
+  $('circleQ').textContent=`Quarter ${cq+1}`;
+  $('circleDates').textContent=range(getQStart(cq),6);
+  const bal=$('circleBal'); bal.innerHTML=`<small>₹</small>${q.b.toFixed(2)}`; bal.style.color=hex;
+  const dayIdx=Math.min(6,Math.max(0,Math.floor((wall()-getQStart(cq))/DAY)));
+  $('qDots').innerHTML=[0,1,2,3].map(i=>{
+    let m;
+    if(i<cq) m=state.quarters[i].b<0?'<b style="color:#D7362B">✗</b>':'✓';
+    else if(i===cq) m=Array.from({length:7},(_,d)=>`<i class="dd ${d<dayIdx?'past':d===dayIdx?'now':'later'}"></i>`).join('');
+    else m='<i class="dd big later"></i>';
+    return `<span class="q ${i===cq?'cur':''}">Q${i+1} ${m}</span>`;
+  }).join('');
+  const items=state.snacks.filter(s=>s.quarter===cq);
+  let h=items.length?items.slice(0,6).map(s=>leadLine(s)).join('')
+       +(items.length>6?`<div class="r-sub" style="text-align:left;margin-top:4px">+ ${items.length-6} more</div>`:'')
+       :`<div class="r-sub">No purchases this quarter</div>`;
+  h+=`<div class="rule"></div>`;
+  if(carry<0) h+=lead('Carried in',carry.toFixed(2),{style:RED});
+  h+=lead('Spent','₹'+q.s.toFixed(2),{style:BOLD});
+  $('recent').innerHTML=h;
+}
+
+// Re-draw Home when the app comes back to the foreground, and when the day changes while it is open.
+function refreshHome(){ if(!document.hidden&&state.budget>0&&$('homeTab').style.display!=='none'&&!document.querySelector('.modal-overlay.open')) renderHome(); }
+document.addEventListener('visibilitychange',refreshHome);
+setInterval(()=>{ if(homeDay!==new Date().toDateString()) refreshHome(); },20000);
+
+// ---------- Log modal: total + split rows ----------
+let rows=[];            // {cat, amt, ns}
+let logging=false;      // true while the ✅ confirmation is showing: blocks a second tap from logging twice
+let pickTarget=null;    // row index, or 'edit'
+let openParent=null; let addingKid=null; let addingParent=false;
+
+function openLogModal() {
+  if(isExpired()||!(state.budget>0)){ showTab('home'); return; }
+  rows=[newRow()]; logging=false;
+  $('snackTotal').value='';
+  $('overflowWarning').classList.remove('show');
+  renderRows();
+  openModal('modalLog');
+  setTimeout(()=>$('snackTotal').focus(),300);
+}
+function openModal(id) { $(id).classList.add('open'); syncBack(); }
+function closeModal(id) { $(id).classList.remove('open'); syncBack(); }
+function closeModalOutside(e,id) { if(!logging&&e.target===$(id)) closeModal(id); }
+
+function renderRows() {
+  const n=rows.length;
+  $('rows').innerHTML=rows.map((r,i)=>{
+    const catBtn=r.ns?`<input class="cat-pick ns-name" placeholder="Not a snack: name" value="${esc(r.name||'')}" oninput="rows[${i}].name=this.value">`
+      :`<button class="cat-pick ${r.cat?'':'empty'}" onclick="openPicker(${i})">${r.cat?esc(lbl(r.cat)):'Pick category >'}</button>`;
+    let amt='';
+    if(n>1) amt=i<n-1?`<input class="amt-in" type="number" inputmode="decimal" step="0.5" value="${r.amt?r.amt.toFixed(2):''}" placeholder="₹" oninput="rows[${i}].amt=parseFloat(this.value)||0;updateAlloc()">`
+                     :`<input class="amt-in auto" id="lastAmt" readonly tabindex="-1">`;
+    const ns=n>1?`<button class="ns-btn ${r.ns?'on':''}" onclick="toggleNS(${i})" title="Not a snack">N/S</button>`:'';
+    const rm=n>1?`<button class="rm-btn" onclick="removeRow(${i})">✕</button>`:'';
+    return `<div class="item-row">${catBtn}${amt}${ns}${rm}</div>`;
+  }).join('');
+  $('equalBtn').style.display=n>1?'block':'none';
+  $('allocBar').style.display=n>1?'flex':'none';
+  updateAlloc();
+}
+const newRow=()=>({cat:null,amt:0,ns:false});
+function addRow(){ if(rows.length===1) rows[0].amt=0; rows.push(newRow()); renderRows(); }
+function removeRow(i){ rows.splice(i,1); if(rows.length===1) rows[0].ns=false; renderRows(); }
+function toggleNS(i){ rows[i].ns=!rows[i].ns; renderRows(); }
+function equalSplit(){
+  const total=parseFloat($('snackTotal').value)||0; const n=rows.length; if(!total) return;
+  const each=Math.floor(total/n*100)/100; rows.forEach((r,i)=>{ if(i<n-1) r.amt=each; }); renderRows();
+}
+function updateAlloc() {
+  const total=parseFloat($('snackTotal').value)||0; const n=rows.length;
+  if(n===1) rows[0].amt=total;
+  else { rows[n-1].amt=r2(total-sum(rows.slice(0,-1),r=>r.amt)); $('lastAmt').value=rows[n-1].amt.toFixed(2); }
+  const txt=$('allocTxt'); let ok=total>0; let msg='';
+  if(n>1){
+    $('allocBar').innerHTML=total>0?rows.map((r,i)=>`<div style="width:${Math.max(0,r.amt)/total*100}%;background:${r.ns?'#555':SPLIT_COLS[i%SPLIT_COLS.length]}"></div>`).join(''):'';
+    if(rows.some(r=>!(r.amt>0))){ ok=false; msg=total>0&&rows[n-1].amt<0?`⚠️ Splits exceed total by ₹${(-rows[n-1].amt).toFixed(2)}`:'Enter each split amount'; }
+  }
+  const snackSum=r2(sum(rows.filter(r=>!r.ns),r=>r.amt)); const nsSum=r2(total-snackSum);
+  if(!msg&&n>1) msg=`Snacks ₹${snackSum.toFixed(2)}`+(nsSum>0?` · Not tracked ₹${nsSum.toFixed(2)}`:'');
+  if(rows.some(r=>!r.ns&&!r.cat)){ ok=false; if(!msg) msg=total>0?'Pick a category':''; }
+  if(!rows.some(r=>!r.ns)){ ok=false; msg='Nothing to track: every item is "Not a snack"'; }
+  txt.textContent=msg; txt.classList.toggle('bad',msg.startsWith('⚠️')||msg.startsWith('Nothing'));
+  $('addBtn').disabled=!ok;
+  checkOverflow(snackSum);
+}
+function checkOverflow(amount) {
+  const cq=getCurrentQ(); const bal=state.quarters[cq].b; const warn=$('overflowWarning');
+  if(amount>0&&amount>bal){ const ov=(amount-bal).toFixed(2); warn.textContent=cq<3?`⚠️ Overdrafts Q${cq+1} by ₹${ov} — carries to Q${cq+2}.`:`⚠️ Overdrafts Q${cq+1} by ₹${ov}. Carries to next cycle.`; warn.classList.add('show'); }
+  else warn.classList.remove('show');
+}
+function logSnack() {
+  if(logging) return;
+  updateAlloc(); if($('addBtn').disabled) return;
+  logging=true;
+  const snackRows=rows.filter(r=>!r.ns);
+  const total=parseFloat($('snackTotal').value);
+  const extra=r2(total-sum(snackRows,r=>r.amt));
+  const cq=getCurrentQ(); const now=new Date(); const base=Date.now()*1000+Math.floor(Math.random()*900);   // the random part keeps two devices from giving out the same id
+  const grouped=rows.length>1;
+  [...snackRows].reverse().forEach((r,k)=>{
+    const rec={id:base+k,price:r2(r.amt),cat:r.cat,quarter:cq,time:now.toISOString(),hour:now.getHours(),tz:tzOf(now)};
+    if(grouped){ rec.gid=base; rec.gx=extra; rec.gxi=rows.filter(r=>r.ns).map(r=>({n:(r.name||'').trim()||'Not a snack',a:r2(r.amt)})); }
+    state.snacks.unshift(rec);
+  });
+  recalcAll(); save();
+  const btn=$('addBtn'); btn.textContent='✅'; btn.style.background='#2F7D4A';
+  setTimeout(()=>{ btn.textContent='Add'; btn.style.background=''; logging=false; closeModal('modalLog'); showTab('home'); },800);
+}
+
+// ---------- Category picker (parents → children) ----------
+function openPicker(target) {
+  pickTarget=target; addingKid=null; addingParent=false;
+  const cur=target==='edit'?editCat:rows[target].cat;
+  openParent=cur?parentOf(cur):null;
+  renderPicker(); openModal('modalPick');
+}
+function renderPicker() {
+  const cur=pickTarget==='edit'?editCat:(rows[pickTarget]||{}).cat;
+  $('pickList').innerHTML=state.tree.map((p,pi)=>{
+    const open=openParent===p.name;
+    let h=`<button class="p-chip ${open?'open':''}" onclick="toggleParent(${pi})"><span>${esc(lbl(p.name))}</span><span style="color:var(--muted);font-family:Plex;font-size:12px">${p.kids.length} ${open?'−':'+'}</span></button>`;
+    if(open){
+      h+=`<div class="k-grid">`+p.kids.map((k,ki)=>`<button class="k-chip ${k===cur?'sel':''}" onclick="pickKid(${pi},${ki})">${esc(lbl(k))}</button>`).join('');
+      h+=addingKid===pi?`<div class="new-row"><input id="newKid" placeholder="e.g. Donut" onkeydown="if(event.key==='Enter')addKid(${pi})"><button onclick="addKid(${pi})">✓</button></div>`
+                       :`<button class="k-chip new" onclick="addingKid=${pi};renderPicker();setTimeout(()=>$('newKid').focus(),50)">＋ New</button>`;
+      h+=`</div>`;
+    }
+    return h;
+  }).join('')+(addingParent?`<div class="new-row" style="margin-top:4px"><input id="newPar" placeholder="e.g. Meals" onkeydown="if(event.key==='Enter')addParent()"><button onclick="addParent()">✓</button></div>`
+                          :`<button class="p-chip" style="color:var(--muted)" onclick="addingParent=true;renderPicker();setTimeout(()=>$('newPar').focus(),50)"><span>＋ New parent</span></button>`);
+}
+function toggleParent(pi){ const n=state.tree[pi].name; openParent=openParent===n?null:n; addingKid=null; renderPicker(); }
+function choose(cat){
+  if(pickTarget==='edit'){ editCat=cat; $('editCatBtn').textContent=lbl(cat); }
+  else { rows[pickTarget].cat=cat; renderRows(); }
+  closeModal('modalPick');
+}
+function pickKid(pi,ki){ choose(state.tree[pi].kids[ki]); }
+// Shared by the picker and the Categories page. Returns the stored name, or undefined if nothing was added.
+function createKid(pi,text){
+  let v=text.trim(); if(!v) return;
+  if(!hasEmoji(v)) v=ico(state.tree[pi].name)+' '+v;
+  if(isTaken(v)) return;
+  state.tree[pi].kids.push(v); save(); return v;
+}
+function createParent(text){
+  let v=text.trim(); if(!v) return;
+  if(!hasEmoji(v)) v='📦 '+v;
+  if(state.tree.some(p=>sameName(p.name,v))){ alert('That parent already exists.'); return; }
+  state.tree.splice(state.tree.length-1,0,{name:v,kids:[]}); save(); return v;
+}
+function addKid(pi){ const v=createKid(pi,$('newKid').value); if(v) choose(v); }
+function addParent(){
+  const v=createParent($('newPar').value); if(!v) return;
+  addingParent=false; openParent=v; addingKid=state.tree.findIndex(p=>p.name===v); renderPicker();
+  setTimeout(()=>$('newKid')?.focus(),50);
+}
+
+// ---------- Edit modal: re-tag category, edit price (this item) and time (whole split) ----------
+let editingId=null; let editCat=null;
+const toInput=d=>d.toISOString().slice(0,16);
+function openEditModal(id) {
+  const s=state.snacks.find(x=>x.id===id); if(!s) return;
+  editingId=id; editCat=s.cat;
+  $('editCatBtn').textContent=lbl(s.cat);
+  $('editPrice').value=s.price.toFixed(2);
+  $('editGroupNote').style.display=s.gid?'block':'none';
+  const ti=$('editTime'); ti.value=toInput(snackWall(s));
+  ti.min=toInput(getQStart(0)); ti.max=toInput(new Date(Math.min(getQStart(4)-60000,wall(Date.now(),s.tz))));
+  openModal('modalEdit');
+}
+function saveEdit() {
+  const s=state.snacks.find(x=>x.id===editingId); const v=$('editTime').value;
+  if(!s||!v) return;
+  const d=new Date(v+'Z'); if(isNaN(d)) return;   // clock time as typed; the purchase keeps its own time zone
+  const q=quarterOf(d,state.startDate);
+  if(q<0||q>3){ alert('Pick a date inside the current cycle ('+range(getQStart(0),27)+').'); return; }
+  // "Now" on the clock of the place where it was logged. An untouched time always saves, so old purchases stay editable.
+  const now=wall(Date.now(),s.tz);
+  if(d>now&&v!==toInput(snackWall(s))){ alert(`Time can't be later than now (${fmtDate(now)}, ${toInput(now).slice(11)}${s.tz===tzOf(new Date())?'':' where you logged it'}).`); return; }
+  const p=r2(parseFloat($('editPrice').value));
+  if(!(p>0)){ alert('Enter a price above 0.'); return; }
+  // Safe to change: quarter balances, carry-over and stats are all re-derived from the purchase list by recalcAll()
+  s.price=p; s.cat=editCat;
+  const group=s.gid?state.snacks.filter(x=>x.gid===s.gid):[s];
+  group.forEach(x=>{ x.time=new Date(d-s.tz*60000).toISOString(); x.tz=s.tz; x.hour=d.getUTCHours(); x.quarter=q; });
+  state.snacks.sort(byNewest);
+  recalcAll(); save(); closeModal('modalEdit'); renderHistory();
+}
+function deleteSnack(id) {
+  if(!state.snacks.find(x=>x.id===id)) return;
+  gone.add('p:'+id); state.snacks=state.snacks.filter(x=>x.id!==id); recalcAll(); save(); renderHistory();
+}
+
+// ---------- Edit Categories ----------
+function renderCatGrid() {
+  $('catGrid').innerHTML=state.tree.map((p,pi)=>`<div class="par-card">
+    <div class="par-name"><span>${esc(lbl(p.name))}</span>${p.name===MISC?'':`<button class="cat-del" onclick="twoTap(this,'Delete?',()=>deleteParent(${pi}))" title="Delete parent (children move to Misc)">✕</button>`}</div>
+    <div class="cat-grid">${p.kids.map((k,ki)=>`<div class="cat-chip"><span>${esc(lbl(k))}</span><button class="cat-del" onclick="twoTap(this,'Delete?',()=>deleteKid(${pi},${ki}))">✕</button></div>`).join('')}</div>
+    <div class="add-cat-row"><input type="text" id="nk${pi}" placeholder="New in ${esc(lbl(p.name)).toLowerCase()}"><button class="add-cat-btn" onclick="addKidFromGrid(${pi})">+</button></div></div>`).join('');
+}
+function addKidFromGrid(pi){ if(createKid(pi,$('nk'+pi).value)) renderCatGrid(); }
+function addParentFromGrid(){ if(createParent($('newParInput').value)){ renderCatGrid(); $('newParInput').value=''; } }
+// Purchases always keep their category. One that is still in use moves to Misc; an unused one is removed.
+function deleteKid(pi,ki){
+  const p=state.tree[pi], k=p.kids[ki]; const n=sum([state,...state.history],c=>c.snacks.filter(s=>s.cat===k).length);
+  if(n&&p.name===MISC){ alert(`${lbl(k)} has ${n} purchase${n>1?'s':''}, so it stays in Misc.`); return; }
+  p.kids.splice(ki,1); if(n) miscParent().kids.push(k);
+  save(); renderCatGrid();
+}
+function deleteParent(pi){ const p=state.tree[pi]; if(p.name===MISC) return; miscParent().kids.push(...p.kids); state.tree.splice(pi,1); save(); renderCatGrid(); }
+
+// ---------- History (splits grouped) ----------
+const delBtn=id=>`<button class="del-btn" onclick="event.stopPropagation();twoTap(this,'Delete?',()=>deleteSnack(${id}))" aria-label="Delete">✕</button>`;
+const leadLine=(s,edit,attr='')=>lead(esc(lbl(s.cat)),s.price.toFixed(2),{attr,end:edit?delBtn(s.id):''});
+function listHTML(snacks,edit){
+  if(!snacks.length) return `<div class="empty-state">Nothing logged</div>`;
+  const seen=new Set(); let html='';
+  snacks.forEach(s=>{
+    const d=snackWall(s); const ts=fmtDate(d)+' · '+TIME.format(d);
+    const sp=edit?'<span class="del-btn"></span>':'';
+    if(!s.gid){
+      html+=`<div class="hi-row" ${edit?`onclick="openEditModal(${s.id})"`:'style="cursor:default"'}>${leadLine(s,edit)}<div class="hi-meta"><span>${esc(lbl(parentOf(s.cat)))}</span><span>Q${s.quarter+1} · ${ts}</span></div></div>`;
+      return;
+    }
+    if(seen.has(s.gid)) return; seen.add(s.gid);
+    const items=snacks.filter(x=>x.gid===s.gid); const gx=s.gx||0;
+    const tot=sum(items)+gx;
+    const ns=(s.gxi&&s.gxi.length?s.gxi:(gx>0?[{n:'Not a snack',a:gx}]:[]));
+    html+=`<div class="grp">${lead('Split purchase','₹'+tot.toFixed(2),{style:BOLD,end:sp})}
+      <div class="sub">${items.map(x=>leadLine(x,edit,edit?`onclick="openEditModal(${x.id})"`:'')).join('')}
+      ${ns.map(x=>lead(esc(x.n)+' (not snack)',x.a.toFixed(2),{cls:'ns',end:sp})).join('')}</div>
+      <div class="hi-meta"><span>${esc([...new Set(items.map(x=>lbl(parentOf(x.cat))))].join(' + '))}</span><span>Q${s.quarter+1} · ${ts}</span></div></div>`;
+  });
+  return html;
+}
+const openCyc=new Set();
+function toggleCyc(i){ flip(openCyc,i); renderHistory(); }
+function cycleSummary(c){
+  const spent=sum(c.snacks); const cin=c.carryIn||0; const left=r2(c.budget+cin-spent);
+  const out=Math.min(0,c.quarters[3].b);
+  return `<div class="r-row" style="font-weight:500;font-size:13px"><span>${range(cycleDay(c.startDate),27)}</span><span>${c.snacks.length} items</span></div>
+    <div class="rule"></div>
+    ${lead('Budget',rs(c.budget))}
+    ${cin?lead('Carried in',rs(cin),{style:RED}):''}
+    ${lead('Spent',rs(spent))}
+    <div class="cyc-sub cyc-qs">${c.quarters.map((q,i)=>`<span>Q${i+1} ${rs(q.s)}</span>`).join('')}</div>
+    <div class="rule"></div>
+    ${out<0?lead('Carried to next cycle',rs(out),{style:RED}):''}
+    ${lead('Net balance',rs(left),{style:BOLD+';'+(left<0?RED:'color:#2F7D4A')})}`;
+}
+function renderHistory() {
+  const el=$('historyList');
+  let html='';
+  if(state.budget>0){
+    html+=`<div class="paper"><div class="r-head" style="font-size:15px">Current cycle</div><div class="r-sub">${range(getQStart(0),27)}</div><div class="rule"></div>${listHTML(state.snacks,true)}</div>`;
+  }
+  const past=[...state.history].map((c,i)=>({c,i})).reverse();
+  if(past.length) html+=`<div class="dg-head" style="margin-top:24px">Past cycles</div>`;
+  past.forEach(({c,i})=>{
+    const open=openCyc.has(i);
+    html+=`<div class="paper cyc-paper" onclick="toggleCyc(${i})">${cycleSummary(c)}`
+      +(open?`<div class="rule"></div><div class="hist-q">ALL PURCHASES</div>${listHTML([...c.snacks].sort(byNewest),false)}<div class="r-sub" style="margin-top:10px">Tap to close</div>`
+            :`<div class="r-sub" style="margin-top:10px">Tap to open</div>`)+`</div>`;
+  });
+  el.innerHTML=html||`<div class="empty-state">Nothing logged yet</div>`;
+}
+
+// ---------- Stats (one analysis box: pick any quarters; default all 4) ----------
+let statsScope='cycle';
+// Quarter selection is shared by Cycle and All time. Empty set = all 4 quarters (the default view).
+const qSel=new Set();
+// Count and total per group, largest first: [[key,{n,amt,list}],...]
+function groupBy(list,f,by='amt'){ const m={}; list.forEach(s=>{ const g=m[f(s)]||(m[f(s)]={n:0,amt:0,list:[]}); g.n++; g.amt+=s.price; g.list.push(s); }); return Object.entries(m).sort((a,b)=>b[1][by]-a[1][by]); }
+function setScope(s){ statsScope=s; renderStats(); }
+function toggleStatQ(i){ flip(qSel,i); if(qSel.size===4) qSel.clear(); renderStats(); }
+function clearStatQ(){ qSel.clear(); renderStats(); }
+const todOpen=new Set();         // time-of-day rows opened to list their purchases
+function toggleTod(k){ flip(todOpen,k); renderStats(); }
+const TOD=['Morning','Afternoon','Evening','Night'];
+function todOf(h){ return h>=5&&h<12?'Morning':h>=12&&h<17?'Afternoon':h>=17&&h<21?'Evening':'Night'; }
+const TOD_MAX=50;                // longest list shown under one time-of-day row
+const statsOpen2=new Set();      // category parents opened to show their children
+function toggleStatParent(name){ flip(statsOpen2,name); renderStats(); }
+function renderStats() {
+  const all=statsScope==='all';
+  const snacks=all?state.history.flatMap(c=>c.snacks).concat(state.snacks):state.snacks;
+  const toggle=`<div class="scope-row"><button class="scope-btn ${all?'':'on'}" onclick="setScope('cycle')">Cycle</button><button class="scope-btn ${all?'on':''}" onclick="setScope('all')">All time</button></div>`;
+  const el=$('statsContent');
+  if(!snacks.length){ el.innerHTML=toggle+`<div class="empty-state">Log some snacks first</div>`; return; }
+  // summary cells: whole period (cycle or all time), independent of the quarter selection
+  const total=sum(snacks); const avg=total/snacks.length;
+  const commonP=groupBy([...snacks].sort((a,b)=>a.price-b.price),s=>s.price.toFixed(2),'n')[0];   // on a tie, the lower price
+  const top=groupBy(snacks,s=>s.cat,'n')[0];
+  const peak=TOD.map(k=>[k,snacks.filter(s=>todOf(s.hour)===k).length]).sort((a,b)=>b[1]-a[1])[0];
+  const left=r2(state.budget+(state.carryIn||0)-total);
+  const cell=(k,v,sub='',red=false)=>`<div class="dg-cell"><div class="k">${k}</div><div class="v" style="${red?'color:#D7362B':''}">${v}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`;
+  const cells=[cell('Spent',rs(total),snacks.length+' items'),
+    all?cell('Cycles',state.history.length+(state.budget>0?1:0),'incl. current'):cell('Left',rs(left),state.carryIn?`carried ${rs(state.carryIn)}`:`of ${rs(state.budget)}`,left<0),
+    cell('Avg item',rs(avg)), cell('Common','₹'+commonP[0],commonP[1].n+'× bought'),
+    cell('Peak',peak[0].toUpperCase(),peak[1]+' items'), cell('Top',esc(lbl(top[0])).toUpperCase(),top[1].n+' items')].join('');
+  // quarter chart: height = spend share, stripe thickness = relative size; tap to add/remove a quarter
+  const qSpend=[0,1,2,3].map(i=>sum(snacks.filter(s=>s.quarter===i)));
+  const qMax=Math.max(...qSpend,1); const cq=all?-1:getCurrentQ();
+  const over=i=>!all&&state.quarters[i]&&state.quarters[i].b<0;
+  const picked=i=>qSel.size===0||qSel.has(i);
+  const bars=qSpend.map((v,i)=>{
+    const w=`<div class="${picked(i)?'on':''}" onclick="toggleStatQ(${i})">`;
+    if(!v) return w+`<i style="height:6%;border:1px dashed ${qSel.has(i)?'var(--text)':'var(--muted)'}"></i></div>`;
+    const t=(1+Math.round(v/qMax*4)); const col=over(i)?'#D7362B':'#EDE8DC';
+    return w+`<i style="height:${Math.max(6,v/qMax*100)}%;background:repeating-linear-gradient(0deg,${col} 0 ${t}px,transparent ${t}px ${t+3}px)"></i></div>`;
+  }).join('');
+  const qlab=qSpend.map((v,i)=>`<span class="${picked(i)?'on':''}" onclick="toggleStatQ(${i})" style="${over(i)?'color:#D7362B':(qSel.has(i)||(!qSel.size&&i===cq))?'color:var(--text)':''}${qSel.has(i)?';font-weight:500':''}">${qSel.has(i)?'✓ ':''}Q${i+1}<br>${v?v.toFixed(2):'—'}</span>`).join('');
+  // the single analysis box: selected quarters (default all 4), split by time of day and by category
+  const qs=qSel.size?snacks.filter(s=>qSel.has(s.quarter)):snacks;
+  const qTot=sum(qs);
+  const qList=[...qSel].sort();
+  const span=all?(qSel.size?'week '+qList.map(i=>i+1).join(', ')+' of every cycle':'every cycle')
+    :(qSel.size?qList.map(i=>range(getQStart(i),6)).join(', '):range(getQStart(0),27));
+  const title=(qSel.size?qList.map(i=>'Q'+(i+1)).join(' + '):'All 4 quarters')+' · '+span;
+  let body;
+  if(!qs.length) body=`<div class="cyc-sub" style="padding:6px 0 4px">No purchases</div>`;
+  else {
+    const tods=groupBy(qs,s=>todOf(s.hour)); const tm=Object.fromEntries(tods); const tTop=tods[0][1].amt;
+    const todRows=TOD.map(k=>{
+      const x=tm[k]||{n:0,amt:0}; const open=todOpen.has(k)&&x.n>0; const hot=x.amt===tTop;
+      let r=`<tr ${x.n?`class="tap" onclick="toggleTod('${k}')"`:''}><td>${x.n?(open?'− ':'+ '):''}${k}</td><td class="n">${x.n}</td><td class="a" style="${hot?'font-weight:700':''}">${x.n?rs(x.amt):'—'}</td></tr>`;
+      if(open){
+        const items=x.list.sort(byNewest);
+        r+=items.slice(0,TOD_MAX).map(s=>{ const d=snackWall(s); return `<tr class="kid"><td colspan="2">${fmtDate(d)} ${TIME.format(d)} · ${esc(lbl(s.cat))}</td><td class="a">${rs(s.price)}</td></tr>`; }).join('');
+        if(items.length>TOD_MAX) r+=`<tr class="kid"><td colspan="3">+ ${items.length-TOD_MAX} older not shown</td></tr>`;
+      }
+      return r;
+    }).join('');
+    const catRows=groupBy(qs,s=>parentOf(s.cat)).map(([p,v],idx)=>{
+      const open=statsOpen2.has(p);
+      let r=`<tr class="par" onclick="toggleStatParent('${esc(p).replace(/'/g,"\\'")}')"><td>${open?'−':'+'} ${esc(lbl(p))}</td><td class="n">${v.n}</td><td class="a" style="${idx===0?'font-weight:700':''}">${rs(v.amt)}</td></tr>`;
+      if(open) r+=groupBy(v.list,s=>s.cat).map(([k,x])=>`<tr class="kid"><td>${esc(lbl(k))}</td><td class="n">${x.n}</td><td class="a">${rs(x.amt)}</td></tr>`).join('');
+      return r;
+    }).join('');
+    body=`<div class="dg-head">By time of day</div><table class="dg-table">${todRows}</table>
+        <div class="dg-head">By category</div><table class="dg-table">${catRows}</table>`;
+  }
+  const panel=`<div class="q-panel"><div class="dg-head q-title"><span>${title}</span><b>${rs(qTot)}</b></div>${body}</div>`;
+  el.innerHTML=toggle+`<div class="dg-cells" style="margin-top:12px">${cells}</div>
+    <div class="dg-head q-headrow"><span>Spend by quarter${all?' · all cycles':''}</span><button class="q-all ${qSel.size?'':'on'}" onclick="clearStatQ()">All 4</button></div>
+    <div class="qchart ${qSel.size?'sel':''}">${bars}</div><div class="qlab ${qSel.size?'sel':''}">${qlab}</div>${panel}`;
+}
+
+// ---- CSV import ----
+// Format (header required):
+// type,cycle,start,budget,date,time,category,amount
+// cycle,1,2026-05-01,2000,,,,
+// txn,1,,,2026-05-02,10:26,🍟 Chips,40
+let pendingImport=null;
+let CSV_SEP=',';
+function parseCSVLine(l){ const out=[];let cur='',q=false; for(const ch of l){ if(ch==='"'){q=!q;} else if(ch===CSV_SEP&&!q){out.push(cur);cur='';} else cur+=ch; } out.push(cur); return out.map(s=>s.trim()); }
+function readImport(e) {
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>checkImport(r.result);
+  r.onerror=()=>{ $('importSummary').textContent='❌ Could not read file'; };
+  r.readAsText(f);
+}
+function checkImport(text) {
+  const msg=$('importSummary'); const btn=$('importBtn');
+  try { if(!text||!text.trim()) throw new Error('Nothing to import'); pendingImport=buildImport(text); }
+  catch(err){ pendingImport=null; btn.style.display='none'; msg.textContent='❌ '+err.message; return; }
+  const p=pendingImport; const n=sum(p.cycles,c=>c.snacks.length);
+  msg.textContent=`✅ ${p.cycles.length} cycles, ${n} purchases.\n`+p.cycles.map(c=>`${range(cycleDay(c.startDate),27)}: ${rs(c.budget)} budget, ${c.snacks.length} buys, ${rs(sum(c.snacks))} spent`).join('\n')+`\nActive cycle: ${p.active?fmtDate(cycleDay(p.active.startDate)):'none (all past)'}`;
+  btn.style.display='block';
+}
+function buildImport(text) {
+  if(text.startsWith('PK')) throw new Error('This is the Excel (.xlsx) file. Pick the .csv file instead.');
+  text=text.replace(/\u0000/g,'').replace(/^[\uFEFF\uFFFE\u00EF\u00BB\u00BF\s]+/,'');
+  const lines=text.split(/\r\n|\r|\n/).filter(l=>l.replace(/[,;\t\s"]/g,''));
+  if(!lines.length) throw new Error('File is empty');
+  const first=lines[0]; CSV_SEP=[',',';','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const head=parseCSVLine(first).map(h=>h.toLowerCase().replace(/[^a-z]/g,'')).filter(Boolean);
+  if(head.slice(0,8).join(',')!=='type,cycle,start,budget,date,time,category,amount') throw new Error('Unexpected header: '+first.slice(0,80));
+  const cycles={}; const txns=[];
+  lines.slice(1).forEach((l,i)=>{
+    const [type,cyc,start,budget,date,time,cat,amt]=parseCSVLine(l);
+    if(type==='cycle'){ const b=parseFloat(budget); const d=new Date(start+'T00:00Z'); if(!(b>0)||isNaN(d)) throw new Error(`Row ${i+2}: bad cycle`); cycles[cyc]={startDate:d.toISOString(),budget:b,qBudget:b/4,snacks:[]}; }
+    else if(type==='txn'){ const d=new Date(date+'T'+time); const p=parseFloat(amt); if(isNaN(d)||!(p>0)||!cat) throw new Error(`Row ${i+2}: bad purchase`); txns.push({cyc,d,p,cat}); }
+    else throw new Error(`Row ${i+2}: unknown type "${type}"`);
+  });
+  let id=Date.now();
+  txns.sort((a,b)=>a.d-b.d).forEach(t=>{
+    const c=cycles[t.cyc]; if(!c) throw new Error(`Purchase on ${t.d.toDateString()} has no cycle ${t.cyc}`);
+    const q=quarterOf(wall(t.d),c.startDate);
+    if(q<0||q>3) throw new Error(`Purchase on ${t.d.toDateString()} is outside cycle ${t.cyc}`);
+    c.snacks.unshift({id:id++,price:t.p,cat:t.cat,quarter:q,time:t.d.toISOString(),hour:t.d.getHours(),tz:tzOf(t.d)});
+  });
+  const list=Object.values(cycles).sort((a,b)=>new Date(a.startDate)-new Date(b.startDate));
+  if(!list.length) throw new Error('No cycles in file');
+  recalcChain(list);
+  const last=list[list.length-1];
+  if(cycleDay(last.startDate)>wall()) throw new Error(`The cycle starting ${fmtDate(cycleDay(last.startDate))} is in the future. Remove it from the file and try again.`);
+  const active=wall()<addDays(cycleDay(last.startDate),28)?last:null;
+  return {cycles:list,active};
+}
+function applyImport() {
+  if(!pendingImport||linkedNo('Importing')) return;
+  const {cycles,active}=pendingImport;
+  const tree=state.tree; const cur=active||cycles[cycles.length-1];
+  state={budget:cur.budget,qBudget:cur.qBudget,quarters:cur.quarters,snacks:cur.snacks,startDate:cur.startDate,cats:[],history:cycles.slice(0,-1),tree};
+  ensureTree(); recalcAll(); write(); pendingImport=null;
+  entering=false; showTab('home');
+}
+
+// ---------- Entries: the data as separate pieces, so two copies can be merged piece by piece ----------
+// p:<id> one purchase, c:<day> one cycle, k:<name> one category, g:<name> one parent. Balances are never an entry.
+const SYNC=KEY+'_sync';   // the link (address, code) and the entries. Kept apart from KEY, so backups never contain the code
+const canon=v=>Array.isArray(v)?'['+v.map(canon).join()+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+':'+canon(v[k])).join()+'}':JSON.stringify(v);
+const cycles=st=>st.budget>0&&st.startDate?[...st.history,st]:st.history;
+const cycleKey=c=>cycleDay(c.startDate).toISOString().slice(0,10);
+function toEntries(st){
+  const e={};
+  cycles(st).forEach(c=>{ const k=cycleKey(c); e['c:'+k]={v:{budget:c.budget,qBudget:c.qBudget,startDate:c.startDate}}; c.snacks.forEach(s=>{ e['p:'+s.id]={v:{c:k,s}}; }); });
+  (st.tree||[]).forEach((g,gi)=>{ e['g:'+g.name]={v:1,o:gi}; g.kids.forEach((k,ki)=>{ e['k:'+k]={v:{g:g.name},o:ki}; }); });
+  return e;
+}
+// Puts entries back together. 'was' supplies this device's category order and whether it has already closed the last cycle.
+function fromEntries(e,was){
+  const live=t=>Object.keys(e).filter(k=>k.startsWith(t)&&!e[k].d).map(k=>[k.slice(2),e[k]]);
+  const home={}, list=[];
+  live('c:').sort((a,b)=>a[0]<b[0]?-1:1).forEach(([k,{v}])=>{
+    const last=list[list.length-1];
+    // Two cycles started in different weeks while offline would overlap: the earlier one wins and takes the purchases
+    if(last&&cycleDay(v.startDate)<addDays(cycleDay(last.startDate),28)){ home[k]=last; return; }
+    list.push(home[k]={...v,quarters:[],snacks:[]});
+  });
+  live('p:').forEach(([,{v}])=>{
+    let c=home[v.c]; const s={...v.s};
+    if(!c||cycleKey(c)!==v.c){
+      const day=snackWall(s);
+      c=[...list].reverse().find(x=>cycleDay(x.startDate)<=day)||list[0]; if(!c) return;
+      s.quarter=Math.min(3,Math.max(0,quarterOf(day,c.startDate)));
+    }
+    c.snacks.push(s);
+  });
+  list.forEach(c=>c.snacks.sort((a,b)=>byNewest(a,b)||b.id-a.id));
+  const st={...freshState(),...was,cats:[],budget:0,qBudget:0,snacks:[],startDate:null,history:list};
+  const top=list[list.length-1], closed=was&&!(was.budget>0)&&was.history.some(c=>top&&cycleKey(c)===cycleKey(top));
+  if(top&&!closed){ list.pop(); Object.assign(st,top); }
+  const pos=(names,k)=>{ const i=names.indexOf(k); return i<0?1e6:i; };
+  const wasTree=(was&&was.tree)||[], order=names=>(a,b)=>pos(names,a[0])-pos(names,b[0])||(a[1].o||0)-(b[1].o||0)||(a[0]<b[0]?-1:1);
+  st.tree=live('g:').sort(order(wasTree.map(g=>g.name))).map(([name])=>({name,kids:[]}));
+  st.tree=[...st.tree.filter(g=>g.name!==MISC),{name:MISC,kids:[]}];
+  live('k:').sort(order(wasTree.flatMap(g=>g.kids))).forEach(([k,{v}])=>(st.tree.find(g=>g.name===v.g)||st.tree[st.tree.length-1]).kids.push(k));
+  return st;
+}
+const tidy=()=>{ fillZones(); ensureTree(); recalcAll(); };
+const entriesIn=raw=>{ const mine=state; try { state=JSON.parse(raw); if(!state.history) state.history=[]; tidy(); return toEntries(state); } finally { state=mine; } };
+const count=st=>{ const all=cycles(st).flatMap(c=>c.snacks); return {purchases:all.length,cycles:cycles(st).length,total:r2(sum(all))}; };
+
+// ---------- Saving: only what this window changed is written, so a second open window loses nothing ----------
+let seen=null;            // the saved text this window last read or wrote
+let base={};              // the entries as they were then
+const gone=new Set();     // purchases deleted by a tap. A purchase that is merely missing is never treated as deleted
+let stale=false;          // another window saved something this one has not shown yet
+function changes(){
+  const now=toEntries(state), out=[];
+  for(const k in now) if(!base[k]||canon(base[k].v)!==canon(now[k].v)) out.push([k,{...now[k]}]);
+  for(const k in base) if(!now[k]&&(k[0]==='p'?gone.has(k):k[0]!=='c')) out.push([k,{d:1}]);
+  return out;
+}
+function save(){
+  syncCats();
+  const mine=changes(), raw=mem.getItem(KEY);
+  if(raw!==null&&raw!==seen&&!loadFailed) try {
+    const e=entriesIn(raw); mine.forEach(([k,x])=>{ if(x.d) delete e[k]; else e[k]=x; });
+    state=fromEntries(e,state); tidy();
+  } catch(_){}
+  write();
+  const s=link(); if(!s) return;
+  mine.forEach(([k,x])=>mark(s,k,x)); putLink(s); syncSoon();
+}
+function write(){ seen=JSON.stringify(state); mem.setItem(KEY,seen); base=toEntries(state); base=JSON.parse(JSON.stringify(base)); gone.clear(); stale=false; }
+
+// ---------- The link and its entries ----------
+// {addr, code, since, off, last, e:{key:{v,o,d,m,q,w}}}: m edit time on the store's clock, q the store's version, w waiting to be sent
+function link(){ try { return JSON.parse(mem.getItem(SYNC)); } catch(_){ return null; } }
+function putLink(s){ mem.setItem(SYNC,JSON.stringify(s)); }
+function mark(s,k,x){ const was=s.e[k]||{}; if(k[0]==='p'&&was.d) return;   // a deleted purchase never comes back
+  s.e[k]={...x,m:Math.max(Date.now()+s.off,(was.m||0)+1),q:was.q||0,w:1}; }
+const waiting=s=>Object.values(s.e).filter(x=>x.w).length;
+// One entry from the store meets this device's copy. Latest edit wins; for purchases a delete beats any edit.
+function meet(s,k,r){
+  const l=s.e[k];
+  if(l&&l.w){
+    const mine=k[0]==='p'&&!!l.d!==!!r.d?!!l.d:l.m!==r.m?l.m>r.m:canon([l.v,l.d])>canon([r.v,r.d]);
+    if(mine){ l.q=r.q; return; }
+  }
+  s.e[k]=r;
+}
+
+// ---------- Locking. The code is 128 random bits; everything else is derived from it on the device ----------
+const ABC='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const check=t=>{ let n=7; for(const c of t) n=(n*33+ABC.indexOf(c)+1)%1021; return ABC[n>>5]+ABC[n&31]; };
+function newCode(){ let bits='', t=''; crypto.getRandomValues(new Uint8Array(16)).forEach(b=>bits+=b.toString(2).padStart(8,'0')); bits+='00'; for(let i=0;i<130;i+=5) t+=ABC[parseInt(bits.slice(i,i+5),2)]; return t+check(t); }
+const readCode=t=>{ t=t.toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1'); return t.length===28&&[...t].every(c=>ABC.includes(c))&&check(t.slice(0,26))===t.slice(26)?t:null; };
+const showCode=t=>t.match(/.{4}/g).join(' ');
+const readAddr=t=>{ try { const u=new URL(/^https?:\/\//.test(t.trim())?t.trim():'https://'+t.trim()); return u.hostname.includes('.')||u.hostname==='localhost'?u.origin:null; } catch(_){ return null; } };
+const utf=t=>new TextEncoder().encode(t);
+const b64=b=>{ let t=''; new Uint8Array(b).forEach(x=>t+=String.fromCharCode(x)); return btoa(t); };
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+let keyed={};
+async function keys(code){
+  if(keyed.code===code) return keyed;
+  const root=await crypto.subtle.importKey('raw',utf(code.slice(0,26)),'HKDF',false,['deriveBits']);
+  const part=info=>crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:utf('treat-track'),info:utf(info)},root,256);
+  return keyed={code,token:hex(await part('token')),
+    enc:await crypto.subtle.importKey('raw',await part('lock'),'AES-GCM',false,['encrypt','decrypt']),
+    mac:await crypto.subtle.importKey('raw',await part('names'),{name:'HMAC',hash:'SHA-256'},false,['sign'])};
+}
+async function lock(K,k,x){
+  const i=hex(await crypto.subtle.sign('HMAC',K.mac,utf(k))), iv=crypto.getRandomValues(new Uint8Array(12));
+  let t=utf(JSON.stringify({k,v:x.v,o:x.o,d:x.d,m:x.m})); const pad=new Uint8Array(Math.ceil(t.length/256)*256).fill(32); pad.set(t);   // equal sizes give nothing away
+  return {i,b:x.q,x:b64(iv)+'.'+b64(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:utf(i)},K.enc,pad))};
+}
+async function unlock(K,r){
+  const [iv,x]=r.x.split('.').map(unb64);
+  const {k,...e}=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:utf(r.i)},K.enc,x)));
+  return [k,{...e,q:r.s}];
+}
+async function ask(addr,K,body){
+  const t0=Date.now(); let r;
+  try { r=await fetch(addr,{method:'POST',headers:{authorization:'Bearer '+K.token,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(15000),cache:'no-store'}); }
+  catch(_){ throw new Error('offline'); }
+  let j; try { j=await r.json(); } catch(_){ throw new Error('store'); }
+  if(!r.ok) throw new Error(j.error||'store');
+  j.off=Math.round(j.now-(t0+Date.now())/2); return j;
+}
+// Everything newer than 'since', as [key, entry] pairs
+async function pull(addr,K,since,puts=[]){
+  const got=[]; let j;
+  do { j=await ask(addr,K,{op:'sync',since,puts}); puts=[]; for(const r of j.recs){ got.push(await unlock(K,r)); since=r.s; } } while(j.more);
+  return {got,since,off:j.off};
+}
+
+// ---------- Syncing ----------
+let syncing=false, again=false, trouble='';
+const WHY={offline:'No connection. Changes are kept here and sent later.',code:'This code no longer works. Unlink, then join with the new code.',empty:'The store is empty. Unlink, then set up again.','no-database':'The store has no database connected.',store:'The store had a problem. It will try again.'};
+// While a sheet is open or something is half done, new data waits: lists must not move under a finger
+const busy=()=>logging||entering||!!armed||!!pendingRestore||!!document.querySelector('.modal-overlay.open')||$('subImport').classList.contains('active')
+  ||($('subCategories').classList.contains('active')&&[...$('subCategories').querySelectorAll('input')].some(i=>i.value||i===document.activeElement));
+function redraw(){
+  if($('settingsTab').style.display!=='block') return showTab('home');
+  if(state.budget>0) renderHome(); else $('navLog').classList.add('off');
+  if($('subStats').classList.contains('active')) renderStats();
+  if($('subHistory').classList.contains('active')) renderHistory();
+  if($('subCategories').classList.contains('active')) renderCatGrid();
+  syncLabel();
+}
+let soon=0;
+function syncSoon(){ clearTimeout(soon); soon=setTimeout(syncNow,300); syncLabel(); }
+async function syncNow(){
+  if(!link()) return;
+  if(syncing){ again=true; return; }
+  if(busy()){ clearTimeout(soon); soon=setTimeout(syncNow,2000); return; }
+  syncing=true; again=false;
+  try {
+    let send=false;   // look first, then send: that also corrects the clock before any edit time leaves
+    for(let turn=0;turn<100;turn++){
+      const s=link(); if(!s) break;
+      const K=await keys(s.code);
+      const puts=send?await Promise.all(Object.entries(s.e).filter(([,x])=>x.w).slice(0,200).map(([k,x])=>lock(K,k,x))):[];
+      let r;
+      try { r=await pull(s.addr,K,s.since,puts); }
+      catch(err){ if(err.message==='code'&&s.next){ swapCode(s.next); send=true; continue; } throw err; }
+      if(busy()){ again=true; break; }
+      const now=link(); if(!now||now.code!==s.code) break;
+      const drift=r.off-now.off;   // this device's clock was changed since the last sync: correct the edits still waiting
+      if(Math.abs(drift)>60000) Object.values(now.e).forEach(x=>{ if(x.w) x.m+=drift; });
+      now.off=r.off;
+      r.got.forEach(([k,x])=>meet(now,k,x)); now.since=r.since; now.last=Date.now();
+      if(r.got.length) take(now); else putLink(now);
+      trouble='';
+      if(!waiting(now)) break;
+      send=true;
+    }
+  } catch(err){ trouble=WHY[err.message]?err.message:'store'; console.warn('sync',err); }
+  syncing=false; syncLabel();
+  if(again&&!trouble) soon=setTimeout(syncNow,busy()?2000:300);
+}
+// Shows the merged entries. The data is written before the link, so a crash in between can only repeat work, never lose it
+function take(s){
+  const before=seen; state=fromEntries(s.e,state); tidy(); write(); putLink(s);
+  if(seen!==before) redraw();
+}
+function adopt(){ load(); redraw(); }   // another window saved
+// At start, anything saved without the link knowing (such as by an older version) is counted as a change made here
+function catchUp(){
+  const s=link(); if(!s) return;
+  const mine=state; state=fromEntries(s.e,mine); tidy(); base=toEntries(state); state=mine;
+  const extra=changes().filter(([,x])=>!x.d);
+  extra.forEach(([k,x])=>mark(s,k,x));
+  state=fromEntries(s.e,mine); tidy(); write(); if(extra.length) putLink(s);
+}
+window.addEventListener('online',syncNow);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) syncNow(); });
+setInterval(()=>{ if(stale&&!busy()){ stale=false; if(mem.getItem(KEY)!==seen) adopt(); } },500);
+setInterval(()=>{ if(!document.hidden&&trouble!=='code') syncNow(); },15000);
+
+// ---------- Sync page ----------
+let syncForm=null;    // null, 'setup' or 'join'
+let joining=null;     // an older copy was found here: waiting for Add or Ignore
+let codeShown=false;
+const at=t=>fmtDate(wall(t))+', '+TIME.format(wall(t));
+function syncLabel(){
+  const s=link(); $('syncBtn').textContent='Phone and laptop sync: '+(s?'on':'off');
+  if(!$('subSync').classList.contains('active')||!s) return;
+  if($('syncStatus')) $('syncStatus').innerHTML=statusRows(s); else renderSync();
+}
+function statusRows(s){
+  const n=count(state), row=(a,b,c='')=>`<tr><td>${a}</td><td class="a" style="width:auto;${c}">${b}</td></tr>`;
+  return (trouble?`<tr><td colspan="2" style="text-transform:none;color:var(--c5)">${WHY[trouble]}</td></tr>`:'')
+    +row('Last synced',s.last?at(s.last):'not yet')+row('Waiting to send',waiting(s))+row('Purchases',n.purchases)+row('Cycles',n.cycles)+row('Total spent',rs(n.total));
+}
+function renderSync(note=''){
+  const s=link(), msg=t=>`<div class="imp-msg">${t}</div>`, btn=(t,f,k='btn-ghost',id='')=>`<button class="btn ${k}" ${id&&`id="${id}"`} onclick="${f}">${t}</button>`;
+  const err=`<div class="imp-msg" id="syncNote" style="color:var(--${/^(!|Could|The store)/.test(note)?'c5':'text'})">${esc(note.replace(/^!/,''))}</div>`;
+  let h;
+  if(s) h=`<table class="dg-table" id="syncStatus">${statusRows(s)}</table>`+err+btn('Sync now','syncNow()','btn-primary')
+    +btn(codeShown?'Hide code':'Show code','codeShown=!codeShown;renderSync()')
+    +(codeShown?msg(`Store address\n${esc(s.addr)}\n\nCode\n${showCode(s.code)}\n\nAnyone with both can read your purchases. Keep a copy somewhere safe, not in a chat or on GitHub.`):'')
+    +btn('Make a new code',"twoTap(this,'Tap again: old code stops working',changeCode)")
+    +btn('Unlink this device',"twoTap(this,'Tap again: stop syncing here',unlink)")+msg('Unlinking keeps all purchases on this device.');
+  else if(joining) h=msg(`This device has ${joining.extra} purchase${joining.extra>1?'s':''} that the store does not. A copy of this device's data has been saved to a file.`)
+    +btn('Add them to both','finishJoin(true)','btn-primary')+btn('Ignore them','finishJoin(false)')+btn('Cancel','joining=null;renderSync()')+err;
+  else if(syncForm) h=msg(syncForm==='setup'?'Use this on the device that has your purchases. It saves a backup file first.':'Type the address and code shown on your other device, under Show code.')
+    +`<div class="field"><label>Store address</label><input type="text" id="syncAddr" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="name.workers.dev"></div>`
+    +(syncForm==='join'?`<div class="field"><label>Code</label><input type="text" id="syncCode" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX XXXX XXXX XXXX XXXX XXXX XXXX"></div>`:'')
+    +err+btn(syncForm==='setup'?'Back up and set up':'Join',syncForm==='setup'?'setUp()':'join()','btn-primary','syncGo')+btn('Cancel','syncForm=null;renderSync()');
+  else h=msg('Keeps the same purchases on your phone and laptop. Everything is locked on this device before it is sent, and only your devices have the key.')+err
+    +btn('Set up: my purchases are here',"syncForm='setup';renderSync()",'btn-primary')+btn('Join with a code',"syncForm='join';renderSync()");
+  $('syncBody').innerHTML=h;
+}
+const SAY={offline:'Could not reach that address. Check it and your connection.',code:'The store refused this code.',empty:'Nothing is stored there yet. Set up on the device with your purchases first.','no-database':WHY['no-database'],store:'The store did not answer as expected. Check the address.',cancelled:'The backup was cancelled, so nothing was linked.'};
+async function working(fn){
+  const b=$('syncGo'); if(b){ if(b.disabled) return; b.disabled=true; } $('syncNote').textContent='Working…'; $('syncNote').style.color='var(--text)';
+  try { await fn(); } catch(err){ console.warn('sync',err); $('syncNote').style.color='var(--c5)'; $('syncNote').textContent=SAY[err.message]||(err.name==='OperationError'?'The stored data could not be opened with this code.':err.message); if($('syncGo')) $('syncGo').disabled=false; }
+}
+const keepCopy=()=>{ const raw=mem.getItem(KEY); if(raw) try { mem.setItem(KEY+'_before_sync',raw); } catch(_){} };
+const same=(a,b)=>canon(a)===canon(b);
+function setUp(){ return working(async()=>{
+  const addr=readAddr($('syncAddr').value); if(!addr) throw new Error('That does not look like an address.');
+  const n=count(state); if(!n.purchases) throw new Error('This device has no purchases. Set up on the device that has them, then join from here.');
+  // The pieces must rebuild into exactly the same data, or nothing is linked
+  const e=toEntries(state), mine=state; state=fromEntries(JSON.parse(JSON.stringify(e)),mine); tidy(); const back=state; state=mine;
+  const only=o=>Object.fromEntries(Object.entries(o).map(([k,x])=>[k,x.v]));
+  if(!same(count(back),n)||!same(only(toEntries(back)),only(e))||!same(cycles(back).map(c=>c.quarters),cycles(state).map(c=>c.quarters))||back.tree.flatMap(g=>g.kids).length!==state.tree.flatMap(g=>g.kids).length)
+    throw new Error('Your data has something sync cannot copy exactly, so nothing was linked. Nothing was changed.');
+  if(await exportData()===false) throw new Error('cancelled');
+  keepCopy();
+  // The code is kept before the store hears it, so an interrupted set-up can be repeated with the same one
+  let kept=null; try { kept=JSON.parse(mem.getItem(SYNC+'_new')); } catch(_){}
+  const code=kept&&kept.addr===addr?kept.code:newCode(); mem.setItem(SYNC+'_new',JSON.stringify({addr,code}));
+  const K=await keys(code), r=await ask(addr,K,{op:'claim'}).catch(err=>{ throw err.message==='code'?new Error('This store already belongs to another code. Join with that code instead.'):err; });
+  save();   // anything another window added while the backup sheet was open
+  const s={addr,code,since:0,off:r.off,last:0,e:{}}; Object.entries(toEntries(state)).forEach(([k,x])=>mark(s,k,x)); putLink(s); mem.removeItem(SYNC+'_new');
+  syncForm=null; codeShown=true; renderSync('Sending…'); await syncNow();
+  if(trouble) return renderSync('Not finished yet. It carries on by itself.');
+  const all=await pull(addr,K,0); const read=count(fromEntries(Object.fromEntries(all.got),state));
+  renderSync(same(read,count(state))?`Checked: the store holds all ${read.purchases} purchases, ${rs(read.total)}. Write the code down, then join from your other device.`:'!The check did not match. Do not link another device yet.');
+}); }
+function join(){ return working(async()=>{
+  const addr=readAddr($('syncAddr').value); if(!addr) throw new Error('That does not look like an address.');
+  const code=readCode($('syncCode').value); if(!code) throw new Error('That code has a typing mistake.');
+  const K=await keys(code), r=await pull(addr,K,0), e=Object.fromEntries(r.got);
+  if(!Object.keys(e).some(k=>k[0]==='p'&&!e[k].d)) throw new Error('empty');
+  const s={addr,code,since:r.since,off:r.off,last:Date.now(),e};
+  const mine=toEntries(state), extra=Object.keys(mine).filter(k=>k[0]==='p'&&!e[k]).length;
+  if(count(state).purchases){ keepCopy(); download(new File([mem.getItem(KEY)],'treattrack-this-device-before-sync.json',{type:'application/json'})); }
+  joining={s,extra}; if(extra) return renderSync();
+  finishJoin(false);
+}); }
+function finishJoin(add){
+  const {s}=joining; joining=null; syncForm=null;
+  if(add){ const mine=toEntries(state); Object.keys(mine).forEach(k=>{ if((k[0]==='p'||k[0]==='c')&&!s.e[k]) mark(s,k,mine[k]); }); }
+  state={...freshState(),tree:[]}; take(s); trouble=''; renderSync('Linked. Compare the numbers above with your other device.'); syncNow();
+}
+function unlink(){ mem.removeItem(SYNC); codeShown=false; trouble=''; syncLabel(); renderSync(); }
+// The new code is saved before the store is told, so a lost reply cannot lock this device out
+async function changeCode(){
+  const s=link(); if(!s) return;
+  if(!s.next){ s.next=newCode(); putLink(s); }
+  try { const next=(await keys(s.next)).token; await ask(s.addr,await keys(s.code),{op:'rekey',token:next}); swapCode(s.next); trouble=''; codeShown=true; renderSync('New code made. Enter it on your other device: unlink there, then join.'); syncNow(); }
+  catch(err){ renderSync(SAY[err.message]||SAY.store); syncNow(); }
+}
+function swapCode(next){ const s=link(); if(!s||s.code===next) return; s.code=next; delete s.next; s.since=0; Object.values(s.e).forEach(x=>{ x.q=0; x.w=1; }); putLink(s); }
+
+// ---------- Android Back: closes the sheet, then the page, then Settings, and only then leaves the app ----------
+// Each open layer has one entry in the browser history. Entries are added on the tap that opens the layer,
+// because Chrome skips entries that a page adds by itself.
+function layers(){
+  const open=['modalReal','modalPick','modalEdit','modalLog'].filter(id=>$(id).classList.contains('open')).map(id=>()=>{ if(!logging) closeModal(id); });
+  if(document.querySelector('.subpage.active')) open.push(()=>showSubpage(null));
+  if($('settingsTab').style.display==='block') open.push(()=>showTab('home'));
+  if(entering) open.push(()=>{ entering=false; renderSetup(); });
+  return open;   // topmost first
+}
+let backQueued=false, backMoving=false;
+const backDepth=()=>(history.state&&history.state.depth)||0;
+function syncBack(){
+  if(backQueued) return; backQueued=true;
+  queueMicrotask(()=>{
+    backQueued=false; if(backMoving) return;
+    const want=layers().length; let have=backDepth();
+    if(have>want){ backMoving=true; history.go(want-have); }
+    while(have<want) history.pushState({depth:++have},'');
+  });
+}
+window.addEventListener('popstate',()=>{
+  backMoving=false;
+  for(let n=layers().length-backDepth();n>0;n--) layers()[0]();
+  syncBack();
+});
+
+// ---------- Demo only: invented purchases, made afresh on every visit ----------
+// Each line: day of the cycle, hour, minute, category, price. The three weeks tell one story: over, then careful, then under way.
+const DEMO_NOW=[
+  [0,10,40,'☕ Coffee',40],[0,17,15,'🥪 Sandwich',85],[1,16,30,'🍟 Chips',30],[1,21,5,'🍦 Ice Cream',90],[2,11,20,'🍵 Tea',20],[3,18,45,'🧋 Milkshake',120],
+  [4,16,10,'🌯 Roll',95],[5,12,30,'🧁 Pastries',110],[5,20,0,'🍿 Popcorn',60],[6,17,30,'☕ Coffee',40],
+  [7,10,35,'🍵 Tea',20],[8,17,20,'🥐 Puff',35],[9,11,15,'☕ Coffee',40],[9,19,40,'🍫 Chocolate',50],[11,16,5,'🥜 Nuts & Seeds',45],[12,13,10,'🧃 Juice',60],[13,18,20,'🍪 Cookies',35],
+  [14,8,10,'🍵 Tea',20],[14,17,40,'🌯 Roll',95],[15,11,10,'☕ Coffee',40],[16,16,50,'🍟 Chips',30],[17,10,30,'🍵 Tea',20],[17,18,15,'🥤 Soft Drinks',40],[18,20,30,'🍦 Ice Cream',70],[19,17,0,'🥪 Sandwich',85],[20,11,45,'☕ Coffee',40]];
+// One bill split three ways: two snacks and something that is not a snack
+const DEMO_SPLIT=[10,18,30,[['🌯 Roll',70],['🥤 Soft Drinks',40]],['Notebook',55]];
+function loadSample(){
+  const now=wall(), today=addDays(now,-(now%DAY)/DAY), monday=addDays(today,-((today.getUTCDay()+6)%7)), tz=tzOf(new Date());
+  let id=+monday*1000, r=11; const rnd=()=>(r=r*16807%2147483647)/2147483647;
+  const buy=(start,d,h,m,cat,price,extra={})=>{ const w=new Date(+addDays(start,d)+(h*60+m)*60000), z=tzOf(new Date(w-tz*60000));
+    return {id:id++,price,cat,quarter:Math.floor(d/7),time:new Date(w-z*60000).toISOString(),hour:h,tz:z,...extra}; };
+  const cycle=(start,snacks)=>({startDate:start.toISOString(),budget:2400,qBudget:600,quarters:[],snacks:snacks.filter(s=>snackWall(s)<=now).sort(byNewest)});
+  const usual=[['☕ Coffee',40],['☕ Coffee',40],['🍵 Tea',20],['🍵 Tea',20],['🍟 Chips',30],['🥪 Sandwich',85],['🌯 Roll',95],['🍫 Chocolate',50],['🍦 Ice Cream',70],['🍪 Cookies',35],['🥤 Soft Drinks',40],['🧁 Pastries',90]];
+  const past=(start,perWeek)=>cycle(start,perWeek.flatMap((n,q)=>Array.from({length:n},(_,i)=>{ const [c,p]=usual[Math.floor(rnd()*usual.length)]; return buy(start,q*7+Math.floor(i*7/n),[10,11,16,17,18,20][Math.floor(rnd()*6)],Math.floor(rnd()*12)*5,c,p); })));
+  const start=addDays(monday,-14), [d,h,m,parts,[n,a]]=DEMO_SPLIT, gid=id++;
+  const list=DEMO_NOW.map(x=>buy(start,...x)).concat(parts.map(([c,p])=>buy(start,d,h,m,c,p,{gid,gx:a,gxi:[{n,a}]})));
+  // Early on a Monday the current week would be empty: show one tea from just now
+  if(!list.some(s=>s.quarter===2&&snackWall(s)<=now)) list.push(buy(start,14,now.getUTCHours(),now.getUTCMinutes(),'🍵 Tea',20));
+  state=freshState(); state.tree=defaultTree();
+  state.history=[past(addDays(monday,-70),[11,9,12,8]),past(addDays(monday,-42),[9,13,8,10])];
+  Object.assign(state,cycle(start,list));
+  entering=false; tidy(); recalcAll(); write();
+}
+function freshSample(){ disarm(); loadSample(); showTab('home'); }
+
+// ---------- Demo only: the tour ----------
+const TOUR=[
+  {t:'Treat Track',x:'Keeps snack spending inside a 28-day budget. The purchases here are made up and nothing you change is saved, so tap anything.',go:'Show me round'},
+  {at:'circleBal',t:'What is left this week',x:'The budget is split into four 7-day quarters. This is what remains in the current one.'},
+  {at:'qDots',t:'Overspending carries over',x:'Q1 went over budget (✗), so Q2 started with less. Money left unspent is not added on.'},
+  {at:'navLog',t:'Log a purchase',x:'Type what you paid and pick a category. One bill can be split across several items, even ones that are not snacks.'},
+  {at:'statsContent',from:'.q-headrow',to:'.qlab',show:()=>{ showTab('settings'); showSubpage('stats'); },t:'See where it goes',x:'Each bar is one week. Red means it went over budget. Tap a bar to see its times of day and categories.'},
+  {show:()=>showTab('home'),t:'Your turn',x:'Try logging a coffee. Tap Feedback at the top if anything is confusing. To use it for yourself, go to Settings > Use the actual app.',go:'Start'}];
+let tourAt=-1;
+function tour(i){
+  const s=TOUR[i]; tourAt=s?i:-1; $('tour').classList.toggle('open',!!s);
+  document.querySelectorAll('body > div:not(#tour), body > nav').forEach(e=>e.inert=!!s);
+  if(!s){ if($('settingsTab').style.display==='block') showTab('home'); return; }
+  if(i===0) showTab('home');
+  s.show?.(); scrollTo(0,s.from?document.querySelector(s.from).getBoundingClientRect().top+scrollY-70:0);
+  $('tourTitle').textContent=s.t; $('tourText').textContent=s.x; $('tourNext').textContent=s.go||'Next';
+  $('tourSkip').style.display=i===TOUR.length-1?'none':'';
+  $('tourCount').textContent=`${i+1} of ${TOUR.length}`;
+  placeTour(); $('tourNext').focus({preventScroll:true});
+}
+// What a step points at: one element, or everything from one to another
+function box(s){
+  const r=$(s.at).getBoundingClientRect(); if(!s.from) return r;
+  return {left:r.left,width:r.width,top:document.querySelector(s.from).getBoundingClientRect().top,bottom:document.querySelector(s.to).getBoundingClientRect().bottom};
+}
+function placeTour(){
+  if(tourAt<0) return;
+  const s=TOUR[tourAt], hole=$('tourHole'), card=$('tourCard'), r=s.at&&box(s);
+  $('tour').classList.toggle('plain',!r); card.style.top=card.style.bottom='';
+  if(!r){ card.style.top=Math.max(16,(innerHeight-card.offsetHeight)/2)+'px'; return; }
+  const p=6, v=s.at==='circleBal'?0:p, top=Math.max(p,r.top-v), bottom=Math.min(innerHeight-p,r.bottom+v);
+  Object.assign(hole.style,{left:r.left-p+'px',width:r.width+2*p+'px',top:top+'px',height:bottom-top+'px'});
+  if(innerHeight-bottom>card.offsetHeight+24) card.style.top=bottom+14+'px'; else card.style.bottom=innerHeight-top+14+'px';
+}
+addEventListener('resize',placeTour);
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&tourAt>=0) tour(-1); });
+
+// ---------- Demo only: moving to the actual app ----------
+const INSTALL={
+  Android:['Open the actual app in Chrome.','Tap the three dots, then Install and create shortcut.','Tap Install. It opens from your home screen, even offline.'],
+  iPhone:['Open the actual app in Safari.','Tap Share, then Add to Home Screen.','If you see Open as Web App, keep it on. Tap Add.'],
+  Laptop:['Open the actual app in Chrome or Edge.','Click the install icon at the right of the address bar.','Click Install. It opens in its own window.']};
+let device=/android/i.test(navigator.userAgent)?'Android':/iphone|ipad/i.test(navigator.userAgent)?'iPhone':'Laptop';
+function openReal(){ renderReal(); openModal('modalReal'); }
+function renderReal(){
+  $('realKinds').innerHTML=Object.keys(INSTALL).map(k=>`<button class="fb-kind ${k===device?'on':''}" aria-pressed="${k===device}" onclick="device='${k}';renderReal()">${k}</button>`).join('');
+  $('realSteps').innerHTML=INSTALL[device].map(s=>`<li>${s}</li>`).join('');
+}
+
+// ---------- Start (last, so everything above is defined) ----------
+loadSample(); showTab('home'); tour(0);
+</script>
+</body>
+</html>
